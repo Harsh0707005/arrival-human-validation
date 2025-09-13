@@ -1,0 +1,24 @@
+{
+  "name": "html-proxy",
+  "version": "1.0.0",
+  "description": "HTML proxy for rendering third-party websites with URL resolution",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0-rc.12",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "mime-types": "^2.1.35"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["proxy", "html", "url-resolution", "web-scraping"],
+  "author": "",
+  "license": "MIT"
+}
