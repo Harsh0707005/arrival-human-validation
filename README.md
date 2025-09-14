@@ -1,6 +1,6 @@
-# HTML Proxy Server
+# Human Validation Portal (Next.js)
 
-A Node.js proxy server that fetches third-party websites and resolves all relative URLs to absolute URLs, allowing you to render external websites with proper resource loading.
+A Next.js app that fetches a random product from a Prisma/PostgreSQL database, renders a simple validation form, and shows a proxied preview of the product website with relative URLs resolved.
 
 ## Features
 
@@ -20,9 +20,9 @@ A Node.js proxy server that fetches third-party websites and resolves all relati
 npm install
 ```
 
-2. Start the server:
+2. Start the dev server:
 ```bash
-npm start
+npm run dev
 ```
 
 For development with auto-restart:
@@ -32,36 +32,9 @@ npm run dev
 
 ## Usage
 
-### Basic Proxy
-
-To proxy a website, make a GET request to:
-```
-http://localhost:3000/proxy?url=<target-url>
-```
-
-Example:
-```
-http://localhost:3000/proxy?url=https://example.com
-```
-
-### Resource Proxy
-
-To proxy individual resources (CSS, JS, images), use:
-```
-http://localhost:3000/resource?url=<resource-url>
-```
-
-Example:
-```
-http://localhost:3000/resource?url=https://example.com/style.css
-```
-
-### Health Check
-
-Check if the server is running:
-```
-http://localhost:3000/health
-```
+- Visit `http://localhost:3000/validate` to load a random product from the DB
+- Edit fields (name, brand, price, category, description) and submit
+- The product website preview renders below with proxied content
 
 ## How It Works
 
@@ -88,38 +61,11 @@ http://localhost:3000/health
 - **JavaScript URLs**: `javascript:void(0)` (unchanged)
 - **Mailto URLs**: `mailto:user@example.com` (unchanged)
 
-## API Endpoints
+## API Endpoints (Next.js)
 
-### GET /proxy
-Proxies a complete HTML page.
-
-**Query Parameters:**
-- `url` (required): The URL to proxy
-
-**Response:**
-- Content-Type: `text/html; charset=utf-8`
-- Headers: `X-Proxy-Source`, `X-Frame-Options`
-
-### GET /resource
-Proxies individual resources (CSS, JS, images, etc.).
-
-**Query Parameters:**
-- `url` (required): The resource URL to proxy
-
-**Response:**
-- Content-Type: Based on resource type
-- Headers: `X-Proxy-Source`, `Cache-Control`
-
-### GET /health
-Health check endpoint.
-
-**Response:**
-```json
-{
-  "status": "OK",
-  "timestamp": "2024-01-01T00:00:00.000Z"
-}
-```
+- GET `/api/proxy?url=<target-url>` – returns processed HTML
+- GET `/api/resource?url=<resource-url>` – proxies binary/text resources
+- POST `/api/submit-validation` – accepts JSON form submission
 
 ## Error Handling
 
