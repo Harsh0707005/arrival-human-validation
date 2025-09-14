@@ -4,37 +4,37 @@
     "description": "HTML proxy for rendering third-party websites with URL resolution",
     "main": "server.js",
     "scripts": {
-      "dev": "next dev -p 5000",
-      "build": "next build",
-      "start": "next start -p 5000",
-      "lint": "next lint",
-      "test-db": "node test-db.js"
+        "dev": "next dev -p 5000",
+        "build": "next build",
+        "start": "next start -p 5000",
+        "lint": "next lint",
+        "test-db": "node test-db.js"
     },
     "dependencies": {
-      "@prisma/client": "^6.16.1",
-      "axios": "^1.6.0",
-      "cheerio": "^1.0.0-rc.12",
-      "cors": "^2.8.5",
-      "helmet": "^7.1.0",
-      "mime-types": "^2.1.35",
-      "next": "14.2.12",
-      "prisma": "^6.16.1",
-      "react": "18.3.1",
-      "react-dom": "18.3.1"
+        "@prisma/client": "^6.16.1",
+        "axios": "^1.6.0",
+        "cheerio": "^1.0.0-rc.12",
+        "cors": "^2.8.5",
+        "helmet": "^7.1.0",
+        "mime-types": "^2.1.35",
+        "next": "14.2.12",
+        "prisma": "^6.16.1",
+        "react": "18.3.1",
+        "react-dom": "18.3.1"
     },
     "devDependencies": {
-      "@types/node": "24.3.3",
-      "@types/react": "19.1.13",
-      "eslint": "^8.57.0",
-      "eslint-config-next": "14.2.12"
+        "@types/mime-types": "^3.0.1",
+        "@types/node": "24.3.3",
+        "@types/react": "19.1.13",
+        "eslint": "^8.57.0",
+        "eslint-config-next": "14.2.12"
     },
     "keywords": [
-      "proxy",
-      "html",
-      "url-resolution",
-      "web-scraping"
+        "proxy",
+        "html",
+        "url-resolution",
+        "web-scraping"
     ],
     "author": "",
     "license": "MIT"
-  }
-  
+}
