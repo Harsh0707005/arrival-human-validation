@@ -15,6 +15,11 @@ interface Brand {
     name: string
 }
 
+interface Category {
+    id: number
+    name: string
+}
+
 interface Product {
     id: number
     name: string
@@ -31,6 +36,7 @@ interface ValidationData {
     product: Product
     countries: Country[]
     brands: Brand[]
+    categories: Category[]
     processedHTML: string
     error?: string
     message?: string
@@ -46,6 +52,9 @@ export default function ValidatePage() {
     const [brandInput, setBrandInput] = useState('')
     const [showBrandDropdown, setShowBrandDropdown] = useState(false)
     const [filteredBrands, setFilteredBrands] = useState<Brand[]>([])
+    const [categoryInput, setCategoryInput] = useState('')
+    const [showCategoryDropdown, setShowCategoryDropdown] = useState(false)
+    const [filteredCategories, setFilteredCategories] = useState<Category[]>([])
     const [formData, setFormData] = useState({
         name: '',
         price: '',
@@ -69,6 +78,8 @@ export default function ValidatePage() {
                 setData(result)
                 setBrandInput(result.product.brand.name)
                 setFilteredBrands(result.brands)
+                setCategoryInput(result.product.category.name)
+                setFilteredCategories(result.categories)
                 setFormData({
                     name: result.product.name,
                     price: result.product.price.toString(),
@@ -102,6 +113,21 @@ export default function ValidatePage() {
         )
     }
 
+    const filterCategories = (input: string) => {
+        if (!data) return
+        const filtered = data.categories.filter(category =>
+            category.name.toLowerCase().includes(input.toLowerCase())
+        )
+        setFilteredCategories(filtered)
+    }
+
+    const hasExactCategoryMatch = (input: string) => {
+        if (!data) return false
+        return data.categories.some(category => 
+            category.name.toLowerCase() === input.toLowerCase()
+        )
+    }
+
     const handleBrandInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value
         setBrandInput(value)
@@ -114,11 +140,31 @@ export default function ValidatePage() {
         setShowBrandDropdown(false)
     }
 
+    const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value
+        setCategoryInput(value)
+        filterCategories(value)
+        setShowCategoryDropdown(true)
+    }
+
+    const selectCategory = (category: Category) => {
+        setCategoryInput(category.name)
+        setFormData(prev => ({
+            ...prev,
+            category: category.name
+        }))
+        setShowCategoryDropdown(false)
+    }
+
     const handleInputChange = (field: string, value: string) => {
         setFormData(prev => ({
             ...prev,
             [field]: value
         }))
+        // Also update categoryInput when category field changes
+        if (field === 'category') {
+            setCategoryInput(value)
+        }
     }
 
     useEffect(() => {
@@ -459,16 +505,78 @@ export default function ValidatePage() {
                                 style={{ width: '100%', padding: 10, border: '2px solid #ddd', borderRadius: 4 }}
                             />
                         </div>
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 1, position: 'relative' }}>
                             <label htmlFor="category" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Category *</label>
                             <input
                                 name="category"
                                 id="category"
-                                value={formData.category}
-                                onChange={(e) => handleInputChange('category', e.target.value)}
+                                value={categoryInput}
+                                onChange={handleCategoryInputChange}
+                                onFocus={() => setShowCategoryDropdown(true)}
+                                onBlur={() => setTimeout(() => setShowCategoryDropdown(false), 200)}
                                 required
                                 style={{ width: '100%', padding: 10, border: '2px solid #ddd', borderRadius: 4 }}
+                                placeholder="Type to search categories..."
                             />
+                            {showCategoryDropdown && (filteredCategories.length > 0 || (categoryInput.trim() && !hasExactCategoryMatch(categoryInput.trim()))) && (
+                                <div style={{
+                                    position: 'absolute',
+                                    top: '100%',
+                                    left: 0,
+                                    right: 0,
+                                    background: '#fff',
+                                    border: '1px solid #ddd',
+                                    borderTop: 'none',
+                                    borderRadius: '0 0 4px 4px',
+                                    maxHeight: '200px',
+                                    overflowY: 'auto',
+                                    zIndex: 1000,
+                                    boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+                                }}>
+                                    {filteredCategories.map((category) => (
+                                        <div
+                                            key={category.id}
+                                            onClick={() => selectCategory(category)}
+                                            style={{
+                                                padding: '10px',
+                                                cursor: 'pointer',
+                                                borderBottom: '1px solid #f0f0f0',
+                                                transition: 'background-color 0.2s'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#f8f9fa'
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#fff'
+                                            }}
+                                        >
+                                            {category.name}
+                                        </div>
+                                    ))}
+                                    {categoryInput.trim() && !hasExactCategoryMatch(categoryInput.trim()) && (
+                                        <div
+                                            onClick={() => selectCategory({ id: -1, name: categoryInput.trim() })}
+                                            style={{
+                                                padding: '10px',
+                                                cursor: 'pointer',
+                                                borderBottom: '1px solid #f0f0f0',
+                                                transition: 'background-color 0.2s',
+                                                backgroundColor: '#e8f5e8',
+                                                fontWeight: 600,
+                                                color: '#2e7d32'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#c8e6c9'
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#e8f5e8'
+                                            }}
+                                        >
+                                            + Create new category: "{categoryInput.trim()}"
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
 

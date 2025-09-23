@@ -44,9 +44,12 @@ export async function POST(req: Request) {
     
     if (!categoryRecord) {
       categoryRecord = await prisma.category.create({
-        data: { name: category }
+        data: { 
+          name: category,
+          isAdminApproved: AdminApprovalStatus.pending
+        }
       })
-      console.log('Created new category:', categoryRecord.name)
+      console.log('Created new category:', categoryRecord.name, 'with status: pending')
     }
 
     // Update the product with validated information
