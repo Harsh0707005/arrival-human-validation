@@ -17,6 +17,7 @@ model User {
     password               String
     token                  String?
     fcmToken               String[]
+    points                 Int        @default(0)
     sourceCountry          Country    @relation("SourceCountry", fields: [source_country_id], references: [id])
     source_country_id      Int        @default(1)
     destinationCountry     Country    @relation("DestinationCountry", fields: [destination_country_id], references: [id])
@@ -30,6 +31,8 @@ model User {
     appFeedbacks            AppFeedback[]
     notifications          Notification[]
     events                 UserEvent[]
+    pointTransactions      PointTransaction[]
+    wishlistPointTracking  WishlistPointTracking[]
 
     @@index([email])
     @@index([mobile])
@@ -63,6 +66,7 @@ model Product {
     updatedAt   DateTime   @updatedAt
     wishlists   Wishlist[]
     feedbacks   ProductFeedback[]
+    wishlistPointTracking WishlistPointTracking[]
 
     @@index([country_id, sku_id])
     @@index([url])
@@ -71,24 +75,26 @@ model Product {
 }
 
 model Brand {
-    id        Int       @id @default(autoincrement())
-    name      String    @unique
-    image     String?
-    createdAt DateTime  @default(now())
-    updatedAt DateTime  @updatedAt
-    products  Product[]
+    id               Int                 @id @default(autoincrement())
+    name             String              @unique
+    image            String?
+    isAdminApproved  AdminApprovalStatus @default(pending)
+    createdAt        DateTime            @default(now())
+    updatedAt        DateTime            @updatedAt
+    products         Product[]
 
     @@index([name])
 }
 
 model Category {
-    id              Int       @id @default(autoincrement())
-    name            String    @unique
-    products        Product[]
-    createdAt       DateTime  @default(now())
-    updatedAt       DateTime  @updatedAt
-    interestedUsers User[]    @relation("UserInterestedCategories")
-    contributions   Contribution[] @relation("ContributionCategories")
+    id               Int                 @id @default(autoincrement())
+    name             String              @unique
+    isAdminApproved  AdminApprovalStatus @default(pending)
+    products         Product[]
+    createdAt        DateTime            @default(now())
+    updatedAt        DateTime            @updatedAt
+    interestedUsers  User[]              @relation("UserInterestedCategories")
+    contributions    Contribution[]      @relation("ContributionCategories")
 
     @@index([name])
 }
@@ -195,6 +201,11 @@ enum ScrapingStatus {
     failed
 }
 
+enum AdminApprovalStatus {
+    pending
+    approved
+}
+
 model ScrapingBatch {
     id            Int            @id @default(autoincrement())
     openaiBatchId String         @unique @map("openai_batch_id")
@@ -223,4 +234,31 @@ model UserEvent {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+model PointTransaction {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      Int
+  points      Int
+  reason      String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model WishlistPointTracking {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      Int
+  product     Product  @relation(fields: [productId], references: [id])
+  productId   Int
+  pointsAwarded Boolean @default(false)
+  pointsAwardedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@index([pointsAwarded, createdAt])
 }
