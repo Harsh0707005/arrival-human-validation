@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { AdminApprovalStatus } from '@prisma/client'
+import { AdminApprovalStatus, ProductInaccuracyType } from '@prisma/client'
 
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { productId, name, description, price, brand, category, country, currency, countryId, originalUrl } = body
+    const { productId, name, description, price, brand, category, country, currency, countryId, originalUrl, inaccuracyType } = body
 
     console.log('=== PRODUCT VALIDATION SUBMISSION ===')
     console.log('Timestamp:', new Date().toISOString())
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     console.log('Country:', country)
     console.log('Currency (from country):', currency)
     console.log('Original URL:', originalUrl)
+    console.log('Inaccuracy Type:', inaccuracyType || 'None')
     console.log('=====================================')
 
     // Find existing brand or create new one
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
         brand_id: brandRecord.id,
         category_id: categoryRecord.id,
         country_id: parseInt(countryId),
+        lastInaccuracy: inaccuracyType && inaccuracyType !== '' ? inaccuracyType as ProductInaccuracyType : null,
         updatedAt: new Date()
       },
       include: {
