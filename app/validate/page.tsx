@@ -63,6 +63,7 @@ export default function ValidatePage() {
         country: ''
     })
     const [selectedCurrency, setSelectedCurrency] = useState('')
+    const [inaccuracyType, setInaccuracyType] = useState('')
 
     const loadProduct = async () => {
         try {
@@ -191,6 +192,9 @@ export default function ValidatePage() {
 
         const formData = new FormData(e.currentTarget)
         const submissionData = Object.fromEntries(formData.entries())
+        
+        // Add inaccuracy type to submission data
+        submissionData.inaccuracyType = inaccuracyType || ''
 
         try {
             const response = await fetch('/api/submit-validation', {
@@ -621,6 +625,25 @@ export default function ValidatePage() {
                             required
                             style={{ width: '100%', padding: 10, border: '2px solid #ddd', borderRadius: 4, minHeight: 80 }}
                         />
+                    </div>
+
+                    <div style={{ marginBottom: 15 }}>
+                        <label htmlFor="inaccuracyType" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Inaccuracy Type (if any)</label>
+                        <select
+                            name="inaccuracyType"
+                            id="inaccuracyType"
+                            value={inaccuracyType}
+                            onChange={(e) => setInaccuracyType(e.target.value)}
+                            style={{ width: '100%', padding: 10, border: '2px solid #ddd', borderRadius: 4, backgroundColor: '#fff' }}
+                        >
+                            <option value="">No inaccuracy found</option>
+                            <option value="description">Description inaccuracy</option>
+                            <option value="price">Price inaccuracy</option>
+                            <option value="category">Category inaccuracy</option>
+                            <option value="name">Name inaccuracy</option>
+                            <option value="country">Country inaccuracy</option>
+                            <option value="brand">Brand inaccuracy</option>
+                        </select>
                     </div>
 
                     <input type="hidden" name="productId" value={data.product.id} />
