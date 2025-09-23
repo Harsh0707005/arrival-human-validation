@@ -95,6 +95,13 @@ export default function ValidatePage() {
         setFilteredBrands(filtered)
     }
 
+    const hasExactMatch = (input: string) => {
+        if (!data) return false
+        return data.brands.some(brand => 
+            brand.name.toLowerCase() === input.toLowerCase()
+        )
+    }
+
     const handleBrandInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value
         setBrandInput(value)
@@ -376,7 +383,7 @@ export default function ValidatePage() {
                                 style={{ width: '100%', padding: 10, border: '2px solid #ddd', borderRadius: 4 }}
                                 placeholder="Type to search brands..."
                             />
-                            {showBrandDropdown && filteredBrands.length > 0 && (
+                            {showBrandDropdown && (filteredBrands.length > 0 || (brandInput.trim() && !hasExactMatch(brandInput.trim()))) && (
                                 <div style={{
                                     position: 'absolute',
                                     top: '100%',
@@ -411,6 +418,28 @@ export default function ValidatePage() {
                                             {brand.name}
                                         </div>
                                     ))}
+                                    {brandInput.trim() && !hasExactMatch(brandInput.trim()) && (
+                                        <div
+                                            onClick={() => selectBrand({ id: -1, name: brandInput.trim() })}
+                                            style={{
+                                                padding: '10px',
+                                                cursor: 'pointer',
+                                                borderBottom: '1px solid #f0f0f0',
+                                                transition: 'background-color 0.2s',
+                                                backgroundColor: '#e8f5e8',
+                                                fontWeight: 600,
+                                                color: '#2e7d32'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#c8e6c9'
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#e8f5e8'
+                                            }}
+                                        >
+                                            + Create new brand: "{brandInput.trim()}"
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
