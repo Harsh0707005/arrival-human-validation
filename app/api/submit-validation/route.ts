@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { AdminApprovalStatus } from '@prisma/client'
 
 export async function POST(req: Request) {
   try {
@@ -20,17 +21,20 @@ export async function POST(req: Request) {
     console.log('Original URL:', originalUrl)
     console.log('=====================================')
 
-    // Find existing brand (no creation allowed)
-    const brandRecord = await prisma.brand.findFirst({
+    // Find existing brand or create new one
+    let brandRecord = await prisma.brand.findFirst({
       where: { name: brand }
     })
     
     if (!brandRecord) {
-      return NextResponse.json({ 
-        success: false, 
-        error: 'Brand not found', 
-        message: `Brand "${brand}" does not exist. Please select from the available brands.` 
-      }, { status: 400 })
+      // Create new brand with pending approval status
+      brandRecord = await prisma.brand.create({
+        data: { 
+          name: brand,
+          isAdminApproved: AdminApprovalStatus.pending
+        }
+      })
+      console.log('Created new brand:', brandRecord.name, 'with status: pending')
     }
 
     // Find or create category
