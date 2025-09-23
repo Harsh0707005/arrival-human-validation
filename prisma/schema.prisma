@@ -49,23 +49,24 @@ model Otp {
 }
 
 model Product {
-    id          Int        @id @default(autoincrement())
-    name        String
-    description String
-    url         String
-    images      String[]
-    sku_id      String
-    country     Country    @relation(fields: [country_id], references: [id])
-    country_id  Int
-    brand       Brand      @relation(fields: [brand_id], references: [id])
-    brand_id    Int
-    category    Category   @relation(fields: [category_id], references: [id])
-    category_id Int
-    price       Float
-    createdAt   DateTime   @default(now())
-    updatedAt   DateTime   @updatedAt
-    wishlists   Wishlist[]
-    feedbacks   ProductFeedback[]
+    id             Int                  @id @default(autoincrement())
+    name           String
+    description    String
+    url            String
+    images         String[]
+    sku_id         String
+    country        Country              @relation(fields: [country_id], references: [id])
+    country_id     Int
+    brand          Brand                @relation(fields: [brand_id], references: [id])
+    brand_id       Int
+    category       Category             @relation(fields: [category_id], references: [id])
+    category_id    Int
+    price          Float
+    lastInaccuracy ProductInaccuracyType?
+    createdAt      DateTime             @default(now())
+    updatedAt      DateTime             @updatedAt
+    wishlists      Wishlist[]
+    feedbacks      ProductFeedback[]
     wishlistPointTracking WishlistPointTracking[]
 
     @@index([country_id, sku_id])
@@ -204,6 +205,15 @@ enum ScrapingStatus {
 enum AdminApprovalStatus {
     pending
     approved
+}
+
+enum ProductInaccuracyType {
+    description
+    price
+    category
+    name
+    country
+    brand
 }
 
 model ScrapingBatch {
