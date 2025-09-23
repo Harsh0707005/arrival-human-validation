@@ -65,6 +65,17 @@ export async function GET() {
       }
     })
 
+    // Get all categories for autocomplete
+    const categories = await prisma.category.findMany({
+      select: {
+        id: true,
+        name: true
+      },
+      orderBy: {
+        name: 'asc'
+      }
+    })
+
     if (!product) {
       return NextResponse.json({ 
         error: 'No product found',
@@ -133,6 +144,7 @@ export async function GET() {
       },
       countries: countries,
       brands: brands,
+      categories: categories,
       processedHTML: processedHTML
     })
 
