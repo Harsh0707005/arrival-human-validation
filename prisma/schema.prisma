@@ -83,8 +83,33 @@ model Brand {
     createdAt        DateTime            @default(now())
     updatedAt        DateTime            @updatedAt
     products         Product[]
+    retailers        RetailerBrand[]
 
     @@index([name])
+}
+
+model Retailer {
+    id        Int            @id @default(autoincrement())
+    name      String         @unique
+    image     String?
+    createdAt DateTime       @default(now())
+    updatedAt DateTime       @updatedAt
+    brands    RetailerBrand[]
+
+    @@index([name])
+}
+
+model RetailerBrand {
+    id         Int      @id @default(autoincrement())
+    retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+    retailerId Int
+    brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+    brandId    Int
+    createdAt  DateTime @default(now())
+
+    @@unique([retailerId, brandId])
+    @@index([retailerId])
+    @@index([brandId])
 }
 
 model Category {
