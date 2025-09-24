@@ -89,6 +89,7 @@ export default function ValidatePage() {
                     country: result.product.country.id.toString()
                 })
                 setSelectedCurrency(result.product.country.currency)
+                setSelectedInaccuracies([])
             } else {
                 setError(result.message || 'Failed to load product')
             }
@@ -215,6 +216,7 @@ export default function ValidatePage() {
 
             if (result.success) {
                 alert(`Product updated successfully!\n\nUpdated: ${result.updatedProduct.name}\nBrand: ${result.updatedProduct.brand}\nCategory: ${result.updatedProduct.category}\nCountry: ${result.updatedProduct.country}`)
+                setSelectedInaccuracies([]) // Reset checkboxes after successful submission
                 loadProduct() // Load new product
             } else {
                 alert('Error: ' + result.message)
