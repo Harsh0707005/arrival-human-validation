@@ -63,7 +63,7 @@ export default function ValidatePage() {
         country: ''
     })
     const [selectedCurrency, setSelectedCurrency] = useState('')
-    const [inaccuracyType, setInaccuracyType] = useState('')
+    const [selectedInaccuracies, setSelectedInaccuracies] = useState<string[]>([])
 
     const loadProduct = async () => {
         try {
@@ -157,6 +157,14 @@ export default function ValidatePage() {
         setShowCategoryDropdown(false)
     }
 
+    const handleInaccuracyChange = (inaccuracyType: string, checked: boolean) => {
+        if (checked) {
+            setSelectedInaccuracies(prev => [...prev, inaccuracyType])
+        } else {
+            setSelectedInaccuracies(prev => prev.filter(type => type !== inaccuracyType))
+        }
+    }
+
     const handleInputChange = (field: string, value: string) => {
         setFormData(prev => ({
             ...prev,
@@ -193,8 +201,8 @@ export default function ValidatePage() {
         const formData = new FormData(e.currentTarget)
         const submissionData = Object.fromEntries(formData.entries())
         
-        // Add inaccuracy type to submission data
-        submissionData.inaccuracyType = inaccuracyType || ''
+        // Add inaccuracy types to submission data
+        submissionData.inaccuracyTypes = JSON.stringify(selectedInaccuracies)
 
         try {
             const response = await fetch('/api/submit-validation', {
@@ -628,22 +636,38 @@ export default function ValidatePage() {
                     </div>
 
                     <div style={{ marginBottom: 15 }}>
-                        <label htmlFor="inaccuracyType" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Inaccuracy Type (if any)</label>
-                        <select
-                            name="inaccuracyType"
-                            id="inaccuracyType"
-                            value={inaccuracyType}
-                            onChange={(e) => setInaccuracyType(e.target.value)}
-                            style={{ width: '100%', padding: 10, border: '2px solid #ddd', borderRadius: 4, backgroundColor: '#fff' }}
-                        >
-                            <option value="">No inaccuracy found</option>
-                            <option value="description">Description inaccuracy</option>
-                            <option value="price">Price inaccuracy</option>
-                            <option value="category">Category inaccuracy</option>
-                            <option value="name">Name inaccuracy</option>
-                            <option value="country">Country inaccuracy</option>
-                            <option value="brand">Brand inaccuracy</option>
-                        </select>
+                        <label style={{ display: 'block', marginBottom: 10, fontWeight: 600 }}>Inaccuracy Types (select all that apply)</label>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+                            {[
+                                { value: 'description', label: 'Description inaccuracy' },
+                                { value: 'price', label: 'Price inaccuracy' },
+                                { value: 'category', label: 'Category inaccuracy' },
+                                { value: 'name', label: 'Name inaccuracy' },
+                                { value: 'country', label: 'Country inaccuracy' },
+                                { value: 'brand', label: 'Brand inaccuracy' }
+                            ].map(({ value, label }) => (
+                                <label key={value} style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    padding: '8px 12px', 
+                                    border: '2px solid #ddd', 
+                                    borderRadius: '6px', 
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s',
+                                    backgroundColor: selectedInaccuracies.includes(value) ? '#e3f2fd' : '#fff'
+                                }}>
+                                    <input
+                                        type="checkbox"
+                                        name="inaccuracyTypes"
+                                        value={value}
+                                        checked={selectedInaccuracies.includes(value)}
+                                        onChange={(e) => handleInaccuracyChange(value, e.target.checked)}
+                                        style={{ marginRight: '8px', transform: 'scale(1.2)' }}
+                                    />
+                                    <span style={{ fontSize: '14px', fontWeight: '500' }}>{label}</span>
+                                </label>
+                            ))}
+                        </div>
                     </div>
 
                     <input type="hidden" name="productId" value={data.product.id} />
