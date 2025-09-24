@@ -1,299 +1,299 @@
 generator client {
-    provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-    id                     Int        @id @default(autoincrement())
-    firstName              String
-    lastName               String
-    email                  String     @unique
-    mobile                 String     @unique
-    countryCode            Int        @default(102)
-    password               String
-    token                  String?
-    fcmToken               String[]
-    points                 Int        @default(0)
-    sourceCountry          Country    @relation("SourceCountry", fields: [source_country_id], references: [id])
-    source_country_id      Int        @default(1)
-    destinationCountry     Country    @relation("DestinationCountry", fields: [destination_country_id], references: [id])
-    destination_country_id Int        @default(2)
-    createdAt              DateTime   @default(now())
-    updatedAt              DateTime   @updatedAt
-    interestedCategories   Category[] @relation("UserInterestedCategories")
-    wishlists              Wishlist[]
-    productFeedbacks       ProductFeedback[]
-    submittedContributions Contribution[] @relation("ContributionSubmitters")
-    appFeedbacks            AppFeedback[]
-    notifications          Notification[]
-    events                 UserEvent[]
-    pointTransactions      PointTransaction[]
-    wishlistPointTracking  WishlistPointTracking[]
+  id                     Int                     @id @default(autoincrement())
+  firstName              String
+  lastName               String
+  email                  String                  @unique
+  mobile                 String                  @unique
+  countryCode            Int                     @default(102)
+  password               String
+  token                  String?
+  fcmToken               String[]
+  points                 Int                     @default(0)
+  source_country_id      Int                     @default(1)
+  destination_country_id Int                     @default(2)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  appFeedbacks           AppFeedback[]
+  notifications          Notification[]
+  pointTransactions      PointTransaction[]
+  productFeedbacks       ProductFeedback[]
+  destinationCountry     Country                 @relation("DestinationCountry", fields: [destination_country_id], references: [id])
+  sourceCountry          Country                 @relation("SourceCountry", fields: [source_country_id], references: [id])
+  events                 UserEvent[]
+  wishlists              Wishlist[]
+  wishlistPointTracking  WishlistPointTracking[]
+  submittedContributions Contribution[]          @relation("ContributionSubmitters")
+  interestedCategories   Category[]              @relation("UserInterestedCategories")
 
-    @@index([email])
-    @@index([mobile])
+  @@index([email])
+  @@index([mobile])
 }
 
 model Otp {
-    id        Int      @id @default(autoincrement())
-    email     String   @unique
-    otp       String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  otp       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    @@index([email])
+  @@index([email])
 }
 
 model Product {
-    id             Int                  @id @default(autoincrement())
-    name           String
-    description    String
-    url            String
-    images         String[]
-    sku_id         String
-    country        Country              @relation(fields: [country_id], references: [id])
-    country_id     Int
-    brand          Brand                @relation(fields: [brand_id], references: [id])
-    brand_id       Int
-    category       Category             @relation(fields: [category_id], references: [id])
-    category_id    Int
-    price          Float
-    lastInaccuracy ProductInaccuracyType?
-    createdAt      DateTime             @default(now())
-    updatedAt      DateTime             @updatedAt
-    wishlists      Wishlist[]
-    feedbacks      ProductFeedback[]
-    wishlistPointTracking WishlistPointTracking[]
+  id                    Int                     @id @default(autoincrement())
+  name                  String
+  description           String
+  url                   String
+  images                String[]
+  sku_id                String
+  country_id            Int
+  brand_id              Int
+  category_id           Int
+  price                 Float
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  lastInaccuracy        ProductInaccuracyType[] @default([])
+  brand                 Brand                   @relation(fields: [brand_id], references: [id])
+  category              Category                @relation(fields: [category_id], references: [id])
+  country               Country                 @relation(fields: [country_id], references: [id])
+  feedbacks             ProductFeedback[]
+  wishlists             Wishlist[]
+  wishlistPointTracking WishlistPointTracking[]
 
-    @@index([country_id, sku_id])
-    @@index([url])
-    @@index([brand_id, sku_id, country_id])
-    @@index([category_id, sku_id, country_id])
+  @@index([country_id, sku_id])
+  @@index([url])
+  @@index([brand_id, sku_id, country_id])
+  @@index([category_id, sku_id, country_id])
 }
 
 model Brand {
-    id               Int                 @id @default(autoincrement())
-    name             String              @unique
-    image            String?
-    isAdminApproved  AdminApprovalStatus @default(pending)
-    createdAt        DateTime            @default(now())
-    updatedAt        DateTime            @updatedAt
-    products         Product[]
-    retailers        RetailerBrand[]
+  id              Int                 @id @default(autoincrement())
+  name            String              @unique
+  image           String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  isAdminApproved AdminApprovalStatus @default(pending)
+  products        Product[]
+  retailers       RetailerBrand[]
 
-    @@index([name])
+  @@index([name])
 }
 
 model Retailer {
-    id        Int            @id @default(autoincrement())
-    name      String         @unique
-    image     String?
-    createdAt DateTime       @default(now())
-    updatedAt DateTime       @updatedAt
-    brands    RetailerBrand[]
+  id        Int             @id @default(autoincrement())
+  name      String          @unique
+  image     String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  brands    RetailerBrand[]
 
-    @@index([name])
+  @@index([name])
 }
 
 model RetailerBrand {
-    id         Int      @id @default(autoincrement())
-    retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
-    retailerId Int
-    brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
-    brandId    Int
-    createdAt  DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  retailerId Int
+  brandId    Int
+  createdAt  DateTime @default(now())
+  brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
 
-    @@unique([retailerId, brandId])
-    @@index([retailerId])
-    @@index([brandId])
+  @@unique([retailerId, brandId])
+  @@index([retailerId])
+  @@index([brandId])
 }
 
 model Category {
-    id               Int                 @id @default(autoincrement())
-    name             String              @unique
-    isAdminApproved  AdminApprovalStatus @default(pending)
-    products         Product[]
-    createdAt        DateTime            @default(now())
-    updatedAt        DateTime            @updatedAt
-    interestedUsers  User[]              @relation("UserInterestedCategories")
-    contributions    Contribution[]      @relation("ContributionCategories")
+  id              Int                 @id @default(autoincrement())
+  name            String              @unique
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  isAdminApproved AdminApprovalStatus @default(pending)
+  products        Product[]
+  contributions   Contribution[]      @relation("ContributionCategories")
+  interestedUsers User[]              @relation("UserInterestedCategories")
 
-    @@index([name])
+  @@index([name])
 }
 
 model Country {
-    id             Int            @id @default(autoincrement())
-    name           String
-    code           String
-    currency       String
-    currencySymbol String
-    mobileCode     String
-    products       Product[]
-    exchangeFrom   ExchangeRate[] @relation("FromCountry")
-    exchangeTo     ExchangeRate[] @relation("ToCountry")
-    usersFrom      User[]         @relation("SourceCountry")
-    usersTo        User[]         @relation("DestinationCountry")
-    contributions  Contribution[] @relation("ContributionCountries")
-    createdAt      DateTime       @default(now())
-    updatedAt      DateTime       @updatedAt
+  id             Int            @id @default(autoincrement())
+  name           String
+  code           String
+  currency       String
+  currencySymbol String
+  mobileCode     String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  exchangeFrom   ExchangeRate[] @relation("FromCountry")
+  exchangeTo     ExchangeRate[] @relation("ToCountry")
+  products       Product[]
+  usersTo        User[]         @relation("DestinationCountry")
+  usersFrom      User[]         @relation("SourceCountry")
+  contributions  Contribution[] @relation("ContributionCountries")
 
-    @@index([currencySymbol])
-    @@index([name])
+  @@index([currencySymbol])
+  @@index([name])
 }
 
 model ExchangeRate {
-    id        Int      @id @default(autoincrement())
-    from      Country  @relation("FromCountry", fields: [fromId], references: [id])
-    fromId    Int
-    to        Country  @relation("ToCountry", fields: [toId], references: [id])
-    toId      Int
-    rate      Float
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  fromId    Int
+  toId      Int
+  rate      Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  from      Country  @relation("FromCountry", fields: [fromId], references: [id])
+  to        Country  @relation("ToCountry", fields: [toId], references: [id])
 
-    @@unique([fromId, toId])
+  @@unique([fromId, toId])
 }
 
 model Wishlist {
-    id        Int      @id @default(autoincrement())
-    user      User     @relation(fields: [userId], references: [id])
-    userId    Int
-    product   Product  @relation(fields: [productId], references: [id])
-    productId Int
-    createdAt DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
 
-    @@unique([userId, productId])
-    @@index([userId])
-    @@index([productId])
-    @@index([userId, productId])
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+  @@index([userId, productId])
 }
 
 model ProductFeedback {
-    id              Int      @id @default(autoincrement())
-    user            User     @relation(fields: [userId], references: [id])
-    userId          Int
-    product         Product  @relation(fields: [productId], references: [id])
-    productId       Int
-    isPriceAccurate Boolean
-    updatedPrice    Float    @default(0)
-    errorValueType  String?
-    updatedCurrency String?
-    approved        Boolean  @default(false)
-    createdAt       DateTime @default(now())
-    updatedAt       DateTime @updatedAt
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  productId       Int
+  isPriceAccurate Boolean
+  updatedPrice    Float    @default(0)
+  errorValueType  String?
+  updatedCurrency String?
+  approved        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  product         Product  @relation(fields: [productId], references: [id])
+  user            User     @relation(fields: [userId], references: [id])
 
-    @@unique([userId, productId])
+  @@unique([userId, productId])
 }
 
 model AppFeedback {
-    id Int @id @default(autoincrement())
-    user User @relation(fields: [userId], references: [id])
-    userId Int
-    isPositiveFeedback Boolean
-    issueDescription String?
-    createdAt DateTime @default(now())
+  id                 Int      @id @default(autoincrement())
+  userId             Int
+  isPositiveFeedback Boolean
+  issueDescription   String?
+  createdAt          DateTime @default(now())
+  user               User     @relation(fields: [userId], references: [id])
 }
 
 model Contribution {
-    id             Int        @id @default(autoincrement())
-    brandLink      String     @unique
-    brandName      String
-    countries      Country[]  @relation("ContributionCountries")
-    categories     Category[] @relation("ContributionCategories")
-    submitters     User[]     @relation("ContributionSubmitters")
-    createdAt      DateTime   @default(now())
-    updatedAt      DateTime   @updatedAt
-    dataExtracted  Boolean    @default(false)
-    extractable    Boolean    @default(true)
-    reason         String?
+  id            Int        @id @default(autoincrement())
+  brandLink     String     @unique
+  brandName     String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  dataExtracted Boolean    @default(false)
+  extractable   Boolean    @default(true)
+  reason        String?
+  categories    Category[] @relation("ContributionCategories")
+  countries     Country[]  @relation("ContributionCountries")
+  submitters    User[]     @relation("ContributionSubmitters")
 }
 
 model Scraping {
-    id            Int      @id @default(autoincrement())
-    createdAt     DateTime @default(now()) @db.Timestamptz
-    url           String
-    openAiBatchId String
-    batchName     String
-    updatedAt     DateTime @updatedAt
-}
-
-enum ScrapingStatus {
-    pending
-    fetched
-    failed
-}
-
-enum AdminApprovalStatus {
-    pending
-    approved
-}
-
-enum ProductInaccuracyType {
-    description
-    price
-    category
-    name
-    country
-    brand
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  url           String
+  openAiBatchId String
+  batchName     String
+  updatedAt     DateTime @updatedAt
 }
 
 model ScrapingBatch {
-    id            Int            @id @default(autoincrement())
-    openaiBatchId String         @unique @map("openai_batch_id")
-    createdAt     DateTime       @default(now()) @map("created_at")
-    status        ScrapingStatus @default(pending)
+  id            Int            @id @default(autoincrement())
+  openaiBatchId String         @unique @map("openai_batch_id")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  status        ScrapingStatus @default(pending)
 }
 
 model Notification {
   id        Int      @id @default(autoincrement())
-  user      User     @relation(fields: [userId], references: [id])
   userId    Int
   title     String
   body      String
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model UserEvent {
   id        Int      @id @default(autoincrement())
-  user      User     @relation(fields: [userId], references: [id])
   userId    Int
   eventType String
   screen    String?
   metadata  Json?
   createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
 
   @@index([userId, createdAt])
 }
 
 model PointTransaction {
-  id          Int      @id @default(autoincrement())
-  user        User     @relation(fields: [userId], references: [id])
-  userId      Int
-  points      Int
-  reason      String
-  metadata    Json?
-  createdAt   DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  points    Int
+  reason    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
 
   @@index([userId, createdAt])
 }
 
 model WishlistPointTracking {
-  id          Int      @id @default(autoincrement())
-  user        User     @relation(fields: [userId], references: [id])
-  userId      Int
-  product     Product  @relation(fields: [productId], references: [id])
-  productId   Int
-  pointsAwarded Boolean @default(false)
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  productId       Int
+  pointsAwarded   Boolean   @default(false)
   pointsAwardedAt DateTime?
-  createdAt   DateTime @default(now())
+  createdAt       DateTime  @default(now())
+  product         Product   @relation(fields: [productId], references: [id])
+  user            User      @relation(fields: [userId], references: [id])
 
   @@unique([userId, productId])
   @@index([userId, createdAt])
   @@index([pointsAwarded, createdAt])
+}
+
+enum ScrapingStatus {
+  pending
+  fetched
+  failed
+}
+
+enum AdminApprovalStatus {
+  pending
+  approved
+}
+
+enum ProductInaccuracyType {
+  description
+  price
+  category
+  name
+  country
+  brand
 }
