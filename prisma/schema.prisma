@@ -287,6 +287,7 @@ enum ScrapingStatus {
 enum AdminApprovalStatus {
   pending
   approved
+  rejected
 }
 
 enum ProductInaccuracyType {
