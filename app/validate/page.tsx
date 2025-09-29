@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 
 interface Country {
     id: number
@@ -31,6 +32,12 @@ interface Product {
     country: { id: number; name: string; code: string; currency: string; currencySymbol: string }
 }
 
+interface CurrentUser {
+    id: number
+    name: string
+    email: string
+}
+
 interface ValidationData {
     success: boolean
     product: Product
@@ -45,7 +52,9 @@ interface ValidationData {
 export default function ValidatePage() {
     console.log('🔄 ValidatePage component rendering')
 
+    const router = useRouter()
     const hasLoaded = useRef(false)
+    const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
     const [data, setData] = useState<ValidationData | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -64,6 +73,32 @@ export default function ValidatePage() {
     })
     const [selectedCurrency, setSelectedCurrency] = useState('')
     const [selectedInaccuracies, setSelectedInaccuracies] = useState<string[]>([])
+
+    const loadCurrentUser = async () => {
+        try {
+            const response = await fetch('/api/me')
+            const result = await response.json()
+
+            if (result.success) {
+                setCurrentUser(result.user)
+            } else {
+                // Not authenticated, redirect to login
+                router.push('/login')
+            }
+        } catch (err) {
+            // Error checking auth, redirect to login
+            router.push('/login')
+        }
+    }
+
+    const handleLogout = async () => {
+        try {
+            await fetch('/api/logout', { method: 'POST' })
+            router.push('/login')
+        } catch (err) {
+            console.error('Logout error:', err)
+        }
+    }
 
     const loadProduct = async () => {
         try {
@@ -181,6 +216,7 @@ export default function ValidatePage() {
         console.log('🚀 useEffect triggered - loading product')
         if (!hasLoaded.current) {
             hasLoaded.current = true
+            loadCurrentUser()
             loadProduct()
         }
     }, [])
@@ -334,6 +370,54 @@ export default function ValidatePage() {
 
     return (
         <main style={{ padding: 24 }}>
+            {/* User info header */}
+            {currentUser && (
+                <div style={{
+                    background: '#fff',
+                    padding: 15,
+                    borderRadius: 8,
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+                    marginBottom: 20,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                }}>
+                    <div>
+                        <p style={{ margin: 0, fontSize: '0.9rem', color: '#666' }}>Logged in as</p>
+                        <p style={{ margin: '4px 0 0 0', fontSize: '1.1rem', fontWeight: 600, color: '#333' }}>
+                            {currentUser.name}
+                        </p>
+                        <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: '#888' }}>
+                            {currentUser.email}
+                        </p>
+                    </div>
+                    <button
+                        onClick={handleLogout}
+                        style={{
+                            background: 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)',
+                            color: '#fff',
+                            border: 'none',
+                            padding: '10px 20px',
+                            borderRadius: 6,
+                            cursor: 'pointer',
+                            fontSize: '0.95rem',
+                            fontWeight: 600,
+                            transition: 'transform 0.2s, box-shadow 0.2s'
+                        }}
+                        onMouseOver={(e) => {
+                            e.currentTarget.style.transform = 'translateY(-2px)'
+                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(220, 53, 69, 0.3)'
+                        }}
+                        onMouseOut={(e) => {
+                            e.currentTarget.style.transform = 'translateY(0)'
+                            e.currentTarget.style.boxShadow = 'none'
+                        }}
+                    >
+                        Logout
+                    </button>
+                </div>
+            )}
+
             <div style={{ background: '#fff', padding: 20, borderRadius: 8, boxShadow: '0 2px 10px rgba(0,0,0,0.1)' }}>
                 <div style={{ background: '#e3f2fd', padding: 15, borderRadius: 6, borderLeft: '4px solid #2196f3', marginBottom: 15 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
