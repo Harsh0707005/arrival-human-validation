@@ -1,9 +1,20 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { AdminApprovalStatus, ProductInaccuracyType } from '@prisma/client'
+import { getAuthenticatedUser } from '@/lib/auth'
 
 export async function POST(req: Request) {
   try {
+    // Check authentication
+    const user = await getAuthenticatedUser()
+    
+    if (!user) {
+      return NextResponse.json({ 
+        success: false, 
+        message: 'Unauthorized. Please login first.' 
+      }, { status: 401 })
+    }
+
     const body = await req.json()
     const { productId, name, description, price, brand, category, country, currency, countryId, originalUrl, inaccuracyTypes } = body
     
@@ -67,12 +78,14 @@ export async function POST(req: Request) {
         category_id: categoryRecord.id,
         country_id: parseInt(countryId),
         lastInaccuracy: parsedInaccuracyTypes && parsedInaccuracyTypes.length > 0 ? parsedInaccuracyTypes as ProductInaccuracyType[] : [],
+        validatedBy: user.id, // Link the authenticated annotater
         updatedAt: new Date()
       },
       include: {
         brand: true,
         category: true,
-        country: true
+        country: true,
+        validator: true
       }
     })
 
@@ -81,7 +94,8 @@ export async function POST(req: Request) {
       name: updatedProduct.name,
       brand: updatedProduct.brand.name,
       category: updatedProduct.category.name,
-      country: updatedProduct.country.name
+      country: updatedProduct.country.name,
+      validatedBy: updatedProduct.validator?.name
     })
 
     return NextResponse.json({ 
@@ -93,7 +107,8 @@ export async function POST(req: Request) {
         name: updatedProduct.name,
         brand: updatedProduct.brand.name,
         category: updatedProduct.category.name,
-        country: updatedProduct.country.name
+        country: updatedProduct.country.name,
+        validatedBy: updatedProduct.validator?.name
       }
     })
   } catch (err: any) {

@@ -62,9 +62,11 @@ model Product {
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
   lastInaccuracy        ProductInaccuracyType[] @default([])
+  validatedBy           Int?
   brand                 Brand                   @relation(fields: [brand_id], references: [id])
   category              Category                @relation(fields: [category_id], references: [id])
   country               Country                 @relation(fields: [country_id], references: [id])
+  validator             DataAnnotater?          @relation(fields: [validatedBy], references: [id])
   feedbacks             ProductFeedback[]
   wishlists             Wishlist[]
   wishlistPointTracking WishlistPointTracking[]
@@ -73,6 +75,7 @@ model Product {
   @@index([url])
   @@index([brand_id, sku_id, country_id])
   @@index([category_id, sku_id, country_id])
+  @@index([validatedBy])
 }
 
 model Brand {
@@ -276,6 +279,18 @@ model WishlistPointTracking {
   @@unique([userId, productId])
   @@index([userId, createdAt])
   @@index([pointsAwarded, createdAt])
+}
+
+model DataAnnotater {
+  id                 Int       @id @default(autoincrement())
+  name               String
+  email              String    @unique
+  password           String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  validatedProducts  Product[]
+
+  @@index([email])
 }
 
 enum ScrapingStatus {
