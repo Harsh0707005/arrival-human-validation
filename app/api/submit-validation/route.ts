@@ -85,7 +85,7 @@ export async function POST(req: Request) {
         brand: true,
         category: true,
         country: true,
-        validator: true
+        DataAnnotater: true
       }
     })
 
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
       brand: updatedProduct.brand.name,
       category: updatedProduct.category.name,
       country: updatedProduct.country.name,
-      validatedBy: updatedProduct.validator?.name
+      validatedBy: updatedProduct.DataAnnotater?.name
     })
 
     return NextResponse.json({ 
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
         brand: updatedProduct.brand.name,
         category: updatedProduct.category.name,
         country: updatedProduct.country.name,
-        validatedBy: updatedProduct.validator?.name
+        validatedBy: updatedProduct.DataAnnotater?.name
       }
     })
   } catch (err: any) {

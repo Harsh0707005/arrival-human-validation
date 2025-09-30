@@ -8,7 +8,8 @@
         "build": "next build",
         "start": "next start -p 5000",
         "lint": "next lint",
-        "test-db": "node test-db.js"
+        "test-db": "node test-db.js",
+        "seed:admin": "node scripts/seed-admin.js"
     },
     "dependencies": {
         "@prisma/client": "^6.16.1",

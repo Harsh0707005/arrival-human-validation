@@ -21,8 +21,14 @@ export default function LoginPage() {
         const result = await response.json()
         
         if (result.success) {
-          // User is already logged in, redirect to validate page
-          router.push('/validate')
+          // Redirect admins to admin dashboard, others to validate
+          if (result.user?.isAdmin) {
+            router.replace('/admin')
+            if (typeof window !== 'undefined') window.location.href = '/admin'
+          } else {
+            router.replace('/validate')
+            if (typeof window !== 'undefined') window.location.href = '/validate'
+          }
         }
       } catch (err) {
         // Not logged in, stay on login page
@@ -55,8 +61,14 @@ export default function LoginPage() {
       const result = await response.json()
 
       if (result.success) {
-        // Login successful, redirect to validate page
-        router.push('/validate')
+        // Login successful: admins -> /admin, others -> /validate
+        if (result.user?.isAdmin) {
+          router.replace('/admin')
+          if (typeof window !== 'undefined') window.location.href = '/admin'
+        } else {
+          router.replace('/validate')
+          if (typeof window !== 'undefined') window.location.href = '/validate'
+        }
       } else {
         setError(result.message || 'Login failed')
       }

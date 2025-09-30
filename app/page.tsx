@@ -67,14 +67,6 @@ export default function Home() {
             fontSize: '1rem',
             fontWeight: 700,
             transition: 'transform 0.2s, box-shadow 0.2s'
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)'
-            e.currentTarget.style.boxShadow = '0 4px 20px rgba(102, 126, 234, 0.4)'
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)'
-            e.currentTarget.style.boxShadow = 'none'
           }}>
             Login
           </Link>

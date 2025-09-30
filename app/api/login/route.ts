@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { verifyPassword, generateToken, setAuthCookie } from '@/lib/auth'
+import { verifyPassword, generateToken } from '@/lib/auth'
 
 export async function POST(req: Request) {
   try {
@@ -40,21 +40,28 @@ export async function POST(req: Request) {
     const token = generateToken({
       id: annotater.id,
       email: annotater.email,
-      name: annotater.name
+      name: annotater.name,
+      isAdmin: annotater.isAdmin
     })
 
-    // Set cookie
-    await setAuthCookie(token)
-
-    return NextResponse.json({ 
+    const res = NextResponse.json({ 
       success: true, 
       message: 'Login successful',
       user: {
         id: annotater.id,
         name: annotater.name,
-        email: annotater.email
+        email: annotater.email,
+        isAdmin: annotater.isAdmin
       }
     })
+    res.cookies.set('auth_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60,
+      path: '/'
+    })
+    return res
   } catch (err: any) {
     console.error('Login error:', err)
     return NextResponse.json({ 

@@ -8,6 +8,7 @@ export interface JWTPayload {
   id: number
   email: string
   name: string
+  isAdmin: boolean
 }
 
 export async function hashPassword(password: string): Promise<string> {
