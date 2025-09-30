@@ -62,6 +62,7 @@ model Product {
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
   lastInaccuracy        ProductInaccuracyType[] @default([])
+  status                ProductStatus           @default(active)
   validatedBy           Int?
   brand                 Brand                   @relation(fields: [brand_id], references: [id])
   category              Category                @relation(fields: [category_id], references: [id])
@@ -282,13 +283,14 @@ model WishlistPointTracking {
 }
 
 model DataAnnotater {
-  id                 Int       @id @default(autoincrement())
-  name               String
-  email              String    @unique
-  password           String
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  validatedProducts  Product[]
+  id                Int       @id @default(autoincrement())
+  name              String
+  email             String    @unique
+  password          String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  isAdmin           Boolean   @default(false)
+  validatedProducts Product[]
 
   @@index([email])
 }
@@ -312,4 +314,9 @@ enum ProductInaccuracyType {
   name
   country
   brand
+}
+
+enum ProductStatus {
+  active
+  inactive
 }

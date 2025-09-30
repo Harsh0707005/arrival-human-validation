@@ -51,7 +51,7 @@ export default function Home() {
           </h3>
           <p style={{ margin: 0, color: '#666', fontSize: '0.95rem', lineHeight: 1.6 }}>
             You must be logged in as a data annotater to access the validation portal. 
-            Register for an account or login if you already have one.
+            New sign-ups are currently disabled.
           </p>
         </div>
 
@@ -79,31 +79,7 @@ export default function Home() {
             Login
           </Link>
 
-          <Link href="/register" style={{
-            display: 'block',
-            background: '#fff',
-            color: '#667eea',
-            border: '2px solid #667eea',
-            padding: '14px 20px',
-            borderRadius: 6,
-            textDecoration: 'none',
-            textAlign: 'center',
-            fontSize: '1rem',
-            fontWeight: 700,
-            transition: 'transform 0.2s, box-shadow 0.2s'
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.background = '#f8f9fa'
-            e.currentTarget.style.transform = 'translateY(-2px)'
-            e.currentTarget.style.boxShadow = '0 4px 20px rgba(102, 126, 234, 0.2)'
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.background = '#fff'
-            e.currentTarget.style.transform = 'translateY(0)'
-            e.currentTarget.style.boxShadow = 'none'
-          }}>
-            Register New Account
-          </Link>
+          {/* Sign-ups disabled: removed Register link */}
         </div>
 
         <div style={{
