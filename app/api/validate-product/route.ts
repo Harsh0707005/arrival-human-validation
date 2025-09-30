@@ -4,33 +4,18 @@ import { HTMLProxy } from '@/lib/htmlProxy'
 
 export async function GET() {
   try {
-    // Calculate date threshold (1 day ago)
-    const oneDayAgo = new Date()
-    oneDayAgo.setDate(oneDayAgo.getDate() - 1)
-    
-    // Get total count of products updated before 1 day ago
-    const total = await prisma.product.count({
-      where: {
-        updatedAt: {
-          lt: oneDayAgo
-        }
-      }
-    })
+    // Get total count of all products
+    const total = await prisma.product.count()
     
     if (total === 0) {
       return NextResponse.json({ 
         error: 'No products found for validation',
-        message: 'All products have been updated within the last 24 hours. Please try again later.'
+        message: 'No products available in the database.'
       }, { status: 404 })
     }
 
-    // Get the oldest-updated product (only products not updated in last 1 day)
+    // Get the oldest-updated product
     const product = await prisma.product.findFirst({
-      where: {
-        updatedAt: {
-          lt: oneDayAgo
-        }
-      },
       orderBy: {
         updatedAt: 'asc'
       },
