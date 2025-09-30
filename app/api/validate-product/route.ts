@@ -24,15 +24,16 @@ export async function GET() {
       }, { status: 404 })
     }
 
-    // Get random product with related data (only products not updated in last 1 day)
-    const randomSkip = Math.floor(Math.random() * total)
+    // Get the oldest-updated product (only products not updated in last 1 day)
     const product = await prisma.product.findFirst({
       where: {
         updatedAt: {
           lt: oneDayAgo
         }
       },
-      skip: randomSkip,
+      orderBy: {
+        updatedAt: 'asc'
+      },
       include: {
         brand: true,
         category: true,
