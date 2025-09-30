@@ -262,6 +262,42 @@ export default function ValidatePage() {
         }
     }
 
+    const handleProductAbsent = async () => {
+        if (!data) return
+
+        try {
+            const response = await fetch('/api/submit-validation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    productId: data.product.id,
+                    name: data.product.name,
+                    description: data.product.description,
+                    price: data.product.price,
+                    brand: data.product.brand.name,
+                    category: data.product.category.name,
+                    country: data.product.country.id,
+                    currency: data.product.country.currency,
+                    countryId: data.product.country.id,
+                    originalUrl: data.product.url,
+                    inaccuracyTypes: JSON.stringify(['product_absent']),
+                    productAbsent: true
+                })
+            })
+
+            const result = await response.json()
+
+            if (result.success) {
+                alert('Product marked as absent and set to inactive!')
+                loadProduct() // Load new product
+            } else {
+                alert('Error: ' + result.message)
+            }
+        } catch (err: any) {
+            alert('Error marking product absent: ' + err.message)
+        }
+    }
+
     if (loading) {
         return (
             <main style={{ padding: 24 }}>
@@ -760,16 +796,30 @@ export default function ValidatePage() {
                     <input type="hidden" name="originalUrl" value={data.product.url} />
                     <input type="hidden" name="countryId" value={formData.country} />
 
-                    <button
-                        type="submit"
-                        style={{
-                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                            color: '#fff', border: 'none', padding: '12px 30px', borderRadius: 4,
-                            fontSize: 16, fontWeight: 700, cursor: 'pointer'
-                        }}
-                    >
-                        Submit Validation
-                    </button>
+                    <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+                        <button
+                            type="submit"
+                            style={{
+                                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                                color: '#fff', border: 'none', padding: '12px 30px', borderRadius: 4,
+                                fontSize: 16, fontWeight: 700, cursor: 'pointer'
+                            }}
+                        >
+                            Submit Validation
+                        </button>
+                        
+                        <button
+                            type="button"
+                            onClick={handleProductAbsent}
+                            style={{
+                                background: 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)',
+                                color: '#fff', border: 'none', padding: '12px 30px', borderRadius: 4,
+                                fontSize: 16, fontWeight: 700, cursor: 'pointer'
+                            }}
+                        >
+                            Product Absent
+                        </button>
+                    </div>
                 </form>
 
                 <div style={{

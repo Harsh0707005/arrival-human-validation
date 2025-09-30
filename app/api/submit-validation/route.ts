@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json()
-    const { productId, name, description, price, brand, category, country, currency, countryId, originalUrl, inaccuracyTypes } = body
+    const { productId, name, description, price, brand, category, country, currency, countryId, originalUrl, inaccuracyTypes, productAbsent } = body
     
     const parsedInaccuracyTypes = inaccuracyTypes ? JSON.parse(inaccuracyTypes) : []
 
@@ -79,6 +79,7 @@ export async function POST(req: Request) {
         country_id: parseInt(countryId),
         lastInaccuracy: parsedInaccuracyTypes && parsedInaccuracyTypes.length > 0 ? parsedInaccuracyTypes as ProductInaccuracyType[] : [],
         validatedBy: user.id, // Link the authenticated annotater
+        status: productAbsent ? 'inactive' : 'active', // Set to inactive if product absent
         updatedAt: new Date()
       },
       include: {

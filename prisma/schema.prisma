@@ -314,6 +314,7 @@ enum ProductInaccuracyType {
   name
   country
   brand
+  product_absent
 }
 
 enum ProductStatus {
