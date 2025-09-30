@@ -67,7 +67,7 @@ model Product {
   brand                 Brand                   @relation(fields: [brand_id], references: [id])
   category              Category                @relation(fields: [category_id], references: [id])
   country               Country                 @relation(fields: [country_id], references: [id])
-  validator             DataAnnotater?          @relation(fields: [validatedBy], references: [id])
+  DataAnnotater         DataAnnotater?          @relation(fields: [validatedBy], references: [id])
   feedbacks             ProductFeedback[]
   wishlists             Wishlist[]
   wishlistPointTracking WishlistPointTracking[]
@@ -283,14 +283,13 @@ model WishlistPointTracking {
 }
 
 model DataAnnotater {
-  id                Int       @id @default(autoincrement())
-  name              String
-  email             String    @unique
-  password          String
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  isAdmin           Boolean   @default(false)
-  validatedProducts Product[]
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime
+  Product   Product[]
 
   @@index([email])
 }
