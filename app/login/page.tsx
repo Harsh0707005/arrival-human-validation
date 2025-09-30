@@ -227,21 +227,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div style={{
-          marginTop: 20,
-          textAlign: 'center',
-          fontSize: '0.95rem',
-          color: '#666'
-        }}>
-          Don't have an account?{' '}
-          <Link href="/register" style={{
-            color: '#667eea',
-            textDecoration: 'none',
-            fontWeight: 600
-          }}>
-            Register here
-          </Link>
-        </div>
+        {/* Sign-ups disabled: removing register link */}
 
         <div style={{
           marginTop: 25,
