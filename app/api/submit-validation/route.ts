@@ -90,6 +90,19 @@ export async function POST(req: Request) {
       }
     })
 
+    // Mark all unacknowledged feedback for this product as acknowledged
+    await prisma.productFeedback.updateMany({
+      where: {
+        productId: parseInt(productId),
+        acknowledged: false
+      },
+      data: {
+        acknowledged: true
+      }
+    })
+
+    console.log('Marked all unacknowledged feedback as acknowledged for product:', updatedProduct.name)
+
     console.log('Product updated successfully:', {
       id: updatedProduct.id,
       name: updatedProduct.name,

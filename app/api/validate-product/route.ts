@@ -14,17 +14,45 @@ export async function GET() {
       }, { status: 404 })
     }
 
-    // Get the oldest-updated product
-    const product = await prisma.product.findFirst({
-      orderBy: {
-        updatedAt: 'asc'
+    // First, check for products with unacknowledged feedback
+    const unacknowledgedFeedback = await prisma.productFeedback.findFirst({
+      where: {
+        acknowledged: false
       },
       include: {
-        brand: true,
-        category: true,
-        country: true
+        product: {
+          include: {
+            brand: true,
+            category: true,
+            country: true
+          }
+        }
+      },
+      orderBy: {
+        createdAt: 'asc' // Get oldest feedback first
       }
     })
+
+    let product
+
+    if (unacknowledgedFeedback) {
+      // Use product from unacknowledged feedback
+      product = unacknowledgedFeedback.product
+      console.log('Serving product with unacknowledged feedback:', product.name)
+    } else {
+      // No unacknowledged feedback, get the oldest-updated product
+      product = await prisma.product.findFirst({
+        orderBy: {
+          updatedAt: 'asc'
+        },
+        include: {
+          brand: true,
+          category: true,
+          country: true
+        }
+      })
+      console.log('Serving oldest-updated product:', product?.name)
+    }
 
     // Get all countries for dropdown
     const countries = await prisma.country.findMany({
