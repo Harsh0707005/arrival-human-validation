@@ -2,22 +2,33 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { HTMLProxy } from '@/lib/htmlProxy'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    // Get total count of all products
-    const total = await prisma.product.count()
+    // Get brandId from query parameters
+    const { searchParams } = new URL(request.url)
+    const brandIdParam = searchParams.get('brandId')
+    const brandId = brandIdParam && brandIdParam !== 'any' ? parseInt(brandIdParam, 10) : null
+
+    // Build where clause for brand filtering
+    const brandWhere = brandId ? { brand_id: brandId } : {}
+
+    // Get total count of products (with brand filter if applicable)
+    const total = await prisma.product.count({
+      where: brandWhere
+    })
     
     if (total === 0) {
       return NextResponse.json({ 
         error: 'No products found for validation',
-        message: 'No products available in the database.'
+        message: brandId ? 'No products available for the selected brand.' : 'No products available in the database.'
       }, { status: 404 })
     }
 
-    // First, check for products with unacknowledged feedback
+    // First, check for products with unacknowledged feedback (with brand filter)
     const unacknowledgedFeedback = await prisma.productFeedback.findFirst({
       where: {
-        acknowledged: false
+        acknowledged: false,
+        product: brandWhere
       },
       include: {
         product: {
@@ -40,8 +51,9 @@ export async function GET() {
       product = unacknowledgedFeedback.product
       console.log('Serving product with unacknowledged feedback:', product.name)
     } else {
-      // No unacknowledged feedback, get the oldest-updated product
+      // No unacknowledged feedback, get the oldest-updated product (with brand filter)
       product = await prisma.product.findFirst({
+        where: brandWhere,
         orderBy: {
           updatedAt: 'asc'
         },

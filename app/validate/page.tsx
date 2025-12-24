@@ -73,6 +73,7 @@ export default function ValidatePage() {
     })
     const [selectedCurrency, setSelectedCurrency] = useState('')
     const [selectedInaccuracies, setSelectedInaccuracies] = useState<string[]>([])
+    const [selectedBrandId, setSelectedBrandId] = useState<string>('any')
 
     const loadCurrentUser = async () => {
         try {
@@ -100,13 +101,17 @@ export default function ValidatePage() {
         }
     }
 
-    const loadProduct = async () => {
+    const loadProduct = async (brandIdOverride?: string) => {
         try {
             console.log('🔄 Loading product...')
             setLoading(true)
             setError(null)
 
-            const response = await fetch('/api/validate-product')
+            // Use override if provided, otherwise use state
+            const brandIdToUse = brandIdOverride !== undefined ? brandIdOverride : selectedBrandId
+            // Build URL with brand filter
+            const brandParam = brandIdToUse && brandIdToUse !== 'any' ? `?brandId=${brandIdToUse}` : ''
+            const response = await fetch(`/api/validate-product${brandParam}`)
             const result = await response.json()
 
             if (result.success) {
@@ -212,14 +217,36 @@ export default function ValidatePage() {
         }
     }
 
+    // Save selected brand to localStorage when it changes
+    useEffect(() => {
+        if (selectedBrandId) {
+            localStorage.setItem('selectedBrandId', selectedBrandId)
+        }
+    }, [selectedBrandId])
+
     useEffect(() => {
         console.log('🚀 useEffect triggered - loading product')
         if (!hasLoaded.current) {
             hasLoaded.current = true
             loadCurrentUser()
-            loadProduct()
+            // Load brand from localStorage before loading product
+            const savedBrandId = localStorage.getItem('selectedBrandId') || 'any'
+            setSelectedBrandId(savedBrandId)
+            // Load product with the saved brandId
+            loadProduct(savedBrandId)
         }
     }, [])
+
+    // Reload product when brand selection changes (but not on initial load)
+    const isInitialLoad = useRef(true)
+    useEffect(() => {
+        if (hasLoaded.current && data && selectedBrandId && !isInitialLoad.current) {
+            loadProduct()
+        }
+        if (hasLoaded.current) {
+            isInitialLoad.current = false
+        }
+    }, [selectedBrandId])
 
     // Update currency when country changes
     useEffect(() => {
@@ -451,6 +478,66 @@ export default function ValidatePage() {
                     >
                         Logout
                     </button>
+                </div>
+            )}
+
+            {/* Brand Filter Dropdown */}
+            {data && (
+                <div style={{
+                    background: '#fff',
+                    padding: 20,
+                    borderRadius: 8,
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+                    marginBottom: 20,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                }}>
+                    <div style={{ width: '100%', maxWidth: 300 }}>
+                        <label htmlFor="brandFilter" style={{ 
+                            display: 'block', 
+                            marginBottom: 8, 
+                            fontWeight: 600,
+                            fontSize: '1rem',
+                            color: '#333'
+                        }}>
+                            Filter by Brand
+                        </label>
+                        <select
+                            id="brandFilter"
+                            value={selectedBrandId}
+                            onChange={(e) => setSelectedBrandId(e.target.value)}
+                            style={{
+                                width: '100%',
+                                padding: '12px 16px',
+                                border: '2px solid #ddd',
+                                borderRadius: 6,
+                                fontSize: '1rem',
+                                backgroundColor: '#fff',
+                                cursor: 'pointer',
+                                transition: 'border-color 0.2s',
+                                appearance: 'none',
+                                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'right 12px center',
+                                paddingRight: '40px'
+                            }}
+                            onFocus={(e) => {
+                                e.currentTarget.style.borderColor = '#667eea'
+                                e.currentTarget.style.outline = 'none'
+                            }}
+                            onBlur={(e) => {
+                                e.currentTarget.style.borderColor = '#ddd'
+                            }}
+                        >
+                            <option value="any">Any</option>
+                            {data.brands.map((brand) => (
+                                <option key={brand.id} value={brand.id.toString()}>
+                                    {brand.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
             )}
 
