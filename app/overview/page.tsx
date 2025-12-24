@@ -73,11 +73,19 @@ export default function OverviewPage() {
   const [filterName, setFilterName] = useState<string>('')
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(new Set(ALL_COLUMNS))
   const [showColumnSelector, setShowColumnSelector] = useState(false)
+  
+  // Pagination state
+  const [brandsPage, setBrandsPage] = useState(1)
+  const [brandsPagination, setBrandsPagination] = useState({ total: 0, totalPages: 0, pageSize: 20 })
+  const [categoriesPage, setCategoriesPage] = useState(1)
+  const [categoriesPagination, setCategoriesPagination] = useState({ total: 0, totalPages: 0, pageSize: 20 })
+  const [productsPage, setProductsPage] = useState(1)
+  const [productsPagination, setProductsPagination] = useState({ total: 0, totalPages: 0, pageSize: 20 })
 
   useEffect(() => {
     loadCurrentUser()
-    loadBrands()
-    loadCategories()
+    loadBrands(1)
+    loadCategories(1)
     
     // Load column preferences from localStorage
     const savedColumns = localStorage.getItem('overviewColumnPreferences')
@@ -90,6 +98,28 @@ export default function OverviewPage() {
       }
     }
   }, [])
+
+  // Reload brands when page changes
+  useEffect(() => {
+    if (viewMode === 'overview' && brandsPage > 0) {
+      loadBrands(brandsPage)
+    }
+  }, [brandsPage])
+
+  // Reload categories when page changes
+  useEffect(() => {
+    if (viewMode === 'overview' && categoriesPage > 0) {
+      loadCategories(categoriesPage)
+    }
+  }, [categoriesPage])
+
+  // Reload products when page changes
+  useEffect(() => {
+    if (viewMode === 'products' && productsPage > 0 && filterId && filterType) {
+      loadProducts(filterType, filterId, filterName, productsPage)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productsPage])
 
   // Save column preferences to localStorage
   useEffect(() => {
@@ -113,12 +143,16 @@ export default function OverviewPage() {
     }
   }
 
-  const loadBrands = async () => {
+  const loadBrands = async (page: number = 1) => {
     try {
-      const response = await fetch('/api/overview/brands')
+      setLoading(true)
+      const response = await fetch(`/api/overview/brands?page=${page}&pageSize=20`)
       const result = await response.json()
       if (result.success) {
         setBrands(result.brands)
+        if (result.pagination) {
+          setBrandsPagination(result.pagination)
+        }
       }
     } catch (err) {
       console.error('Failed to load brands:', err)
@@ -127,20 +161,27 @@ export default function OverviewPage() {
     }
   }
 
-  const loadCategories = async () => {
+  const loadCategories = async (page: number = 1) => {
     try {
-      const response = await fetch('/api/overview/categories')
+      const response = await fetch(`/api/overview/categories?page=${page}&pageSize=20`)
       const result = await response.json()
       if (result.success) {
         setCategories(result.categories)
+        if (result.pagination) {
+          setCategoriesPagination(result.pagination)
+        }
       }
     } catch (err) {
       console.error('Failed to load categories:', err)
     }
   }
 
-  const loadProducts = async (type: FilterType, id: number, name: string) => {
+  const loadProducts = async (type: FilterType, id: number, name: string, page: number = 1) => {
     setLoading(true)
+    // Reset to page 1 if this is a new filter (different ID or type)
+    const isNewFilter = filterId !== id || filterType !== type
+    const pageToUse = isNewFilter ? 1 : page
+    
     try {
       const params = new URLSearchParams()
       if (type === 'brand') {
@@ -148,16 +189,22 @@ export default function OverviewPage() {
       } else if (type === 'category') {
         params.append('categoryId', id.toString())
       }
+      params.append('page', pageToUse.toString())
+      params.append('pageSize', '20')
 
       const response = await fetch(`/api/overview/products?${params.toString()}`)
       const result = await response.json()
       
       if (result.success) {
         setProducts(result.products)
+        if (result.pagination) {
+          setProductsPagination(result.pagination)
+        }
         setViewMode('products')
         setFilterType(type)
         setFilterId(id)
         setFilterName(name)
+        setProductsPage(pageToUse)
       }
     } catch (err) {
       console.error('Failed to load products:', err)
@@ -172,6 +219,125 @@ export default function OverviewPage() {
     setFilterId(null)
     setFilterName('')
     setProducts([])
+    setProductsPage(1)
+  }
+
+  const PaginationControls = ({ 
+    currentPage, 
+    totalPages, 
+    onPageChange 
+  }: { 
+    currentPage: number
+    totalPages: number
+    onPageChange: (page: number) => void 
+  }) => {
+    if (totalPages <= 1) return null
+
+    const pages = []
+    const maxVisible = 5
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2))
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1)
+
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1)
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i)
+    }
+
+    return (
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        gap: 8, 
+        marginTop: 20,
+        flexWrap: 'wrap'
+      }}>
+        <button
+          onClick={() => onPageChange(1)}
+          disabled={currentPage === 1}
+          style={{
+            padding: '8px 12px',
+            border: '1px solid #ddd',
+            borderRadius: 4,
+            background: currentPage === 1 ? '#f5f5f5' : '#fff',
+            color: currentPage === 1 ? '#999' : '#333',
+            cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+            fontSize: '0.9rem'
+          }}
+        >
+          First
+        </button>
+        <button
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+          style={{
+            padding: '8px 12px',
+            border: '1px solid #ddd',
+            borderRadius: 4,
+            background: currentPage === 1 ? '#f5f5f5' : '#fff',
+            color: currentPage === 1 ? '#999' : '#333',
+            cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+            fontSize: '0.9rem'
+          }}
+        >
+          Previous
+        </button>
+        {pages.map(page => (
+          <button
+            key={page}
+            onClick={() => onPageChange(page)}
+            style={{
+              padding: '8px 12px',
+              border: '1px solid #ddd',
+              borderRadius: 4,
+              background: currentPage === page ? '#667eea' : '#fff',
+              color: currentPage === page ? '#fff' : '#333',
+              cursor: 'pointer',
+              fontSize: '0.9rem',
+              fontWeight: currentPage === page ? 600 : 400
+            }}
+          >
+            {page}
+          </button>
+        ))}
+        <button
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          style={{
+            padding: '8px 12px',
+            border: '1px solid #ddd',
+            borderRadius: 4,
+            background: currentPage === totalPages ? '#f5f5f5' : '#fff',
+            color: currentPage === totalPages ? '#999' : '#333',
+            cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+            fontSize: '0.9rem'
+          }}
+        >
+          Next
+        </button>
+        <button
+          onClick={() => onPageChange(totalPages)}
+          disabled={currentPage === totalPages}
+          style={{
+            padding: '8px 12px',
+            border: '1px solid #ddd',
+            borderRadius: 4,
+            background: currentPage === totalPages ? '#f5f5f5' : '#fff',
+            color: currentPage === totalPages ? '#999' : '#333',
+            cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+            fontSize: '0.9rem'
+          }}
+        >
+          Last
+        </button>
+        <span style={{ marginLeft: 12, color: '#666', fontSize: '0.9rem' }}>
+          Page {currentPage} of {totalPages}
+        </span>
+      </div>
+    )
   }
 
   const toggleColumn = (column: string) => {
@@ -323,7 +489,7 @@ export default function OverviewPage() {
             marginBottom: 20
           }}>
             <h2 style={{ marginTop: 0, marginBottom: 16, color: '#333', fontSize: '1.5rem', fontWeight: 600 }}>
-              Brands ({brands.length})
+              Brands ({brandsPagination.total})
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
               {brands.map(brand => (
@@ -360,6 +526,11 @@ export default function OverviewPage() {
                 </div>
               ))}
             </div>
+            <PaginationControls
+              currentPage={brandsPage}
+              totalPages={brandsPagination.totalPages}
+              onPageChange={setBrandsPage}
+            />
           </div>
 
           {/* Categories Section */}
@@ -371,7 +542,7 @@ export default function OverviewPage() {
             marginBottom: 20
           }}>
             <h2 style={{ marginTop: 0, marginBottom: 16, color: '#333', fontSize: '1.5rem', fontWeight: 600 }}>
-              Categories ({categories.length})
+              Categories ({categoriesPagination.total})
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
               {categories.map(category => (
@@ -408,6 +579,11 @@ export default function OverviewPage() {
                 </div>
               ))}
             </div>
+            <PaginationControls
+              currentPage={categoriesPage}
+              totalPages={categoriesPagination.totalPages}
+              onPageChange={setCategoriesPage}
+            />
           </div>
         </div>
       ) : (
@@ -442,13 +618,13 @@ export default function OverviewPage() {
                   {filterType === 'brand' ? 'Brand' : 'Category'}: {filterName}
                 </h2>
                 <p style={{ margin: '8px 0 0 0', color: '#666', fontSize: '0.95rem' }}>
-                  {products.length} product{products.length !== 1 ? 's' : ''}
+                  {productsPagination.total} product{productsPagination.total !== 1 ? 's' : ''}
                 </p>
               </div>
               <button
                 onClick={() => setShowColumnSelector(!showColumnSelector)}
                 style={{
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  background: '#007bff',
                   color: '#fff',
                   border: 'none',
                   padding: '10px 20px',
@@ -590,6 +766,11 @@ export default function OverviewPage() {
                 </table>
               </div>
             )}
+            <PaginationControls
+              currentPage={productsPage}
+              totalPages={productsPagination.totalPages}
+              onPageChange={setProductsPage}
+            />
           </div>
         </div>
       )}
