@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { HTMLProxy } from '@/lib/htmlProxy'
+import { Prisma } from '@prisma/client'
 
 export async function GET(request: Request) {
   try {
@@ -10,7 +11,10 @@ export async function GET(request: Request) {
     const brandId = brandIdParam && brandIdParam !== 'any' ? parseInt(brandIdParam, 10) : null
 
     // Build where clause for brand filtering
-    const brandWhere = brandId ? { brand_id: brandId } : {}
+    // Only show products that have a brand attached
+    const brandWhere: Prisma.ProductWhereInput = brandId
+      ? { brand_id: brandId }
+      : { brand_id: { not: null } }
 
     // Get total count of products (with brand filter if applicable)
     const total = await prisma.product.count({
