@@ -22,6 +22,7 @@ model User {
   destination_country_id Int                     @default(2)
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
+  firebaseUID            String?                 @unique
   appFeedbacks           AppFeedback[]
   notifications          Notification[]
   pointTransactions      PointTransaction[]
@@ -56,7 +57,7 @@ model Product {
   images                String[]
   sku_id                String
   country_id            Int
-  brand_id              Int
+  brand_id              Int?
   category_id           Int
   price                 Float
   createdAt             DateTime                @default(now())
@@ -64,7 +65,7 @@ model Product {
   lastInaccuracy        ProductInaccuracyType[] @default([])
   status                ProductStatus           @default(active)
   validatedBy           Int?
-  brand                 Brand                   @relation(fields: [brand_id], references: [id])
+  brand                 Brand?                  @relation(fields: [brand_id], references: [id])
   category              Category                @relation(fields: [category_id], references: [id])
   country               Country                 @relation(fields: [country_id], references: [id])
   DataAnnotater         DataAnnotater?          @relation(fields: [validatedBy], references: [id])
