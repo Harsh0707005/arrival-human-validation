@@ -76,6 +76,7 @@ export default function OverviewPage() {
   const [products, setProducts] = useState<Product[]>([])
   const [countries, setCountries] = useState<Country[]>([])
   const [selectedCountryId, setSelectedCountryId] = useState<string>('all')
+  const [selectedProductCountryId, setSelectedProductCountryId] = useState<string>('all')
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>('overview')
   const [filterType, setFilterType] = useState<FilterType>(null)
@@ -126,13 +127,13 @@ export default function OverviewPage() {
     }
   }, [categoriesPage])
 
-  // Reload products when page changes
+  // Reload products when page or country changes
   useEffect(() => {
     if (viewMode === 'products' && productsPage > 0 && filterId && filterType) {
-      loadProducts(filterType, filterId, filterName, productsPage)
+      loadProducts(filterType, filterId, filterName, productsPage, selectedProductCountryId)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productsPage])
+  }, [productsPage, selectedProductCountryId])
 
   // Save column preferences to localStorage
   useEffect(() => {
@@ -208,7 +209,7 @@ export default function OverviewPage() {
     }
   }
 
-  const loadProducts = async (type: FilterType, id: number, name: string, page: number = 1) => {
+  const loadProducts = async (type: FilterType, id: number, name: string, page: number = 1, countryId: string = 'all') => {
     setLoading(true)
     // Reset to page 1 if this is a new filter (different ID or type)
     const isNewFilter = filterId !== id || filterType !== type
@@ -220,6 +221,9 @@ export default function OverviewPage() {
         params.append('brandId', id.toString())
       } else if (type === 'category') {
         params.append('categoryId', id.toString())
+      }
+      if (countryId && countryId !== 'all') {
+        params.append('countryId', countryId)
       }
       params.append('page', pageToUse.toString())
       params.append('pageSize', '20')
@@ -237,11 +241,20 @@ export default function OverviewPage() {
         setFilterId(id)
         setFilterName(name)
         setProductsPage(pageToUse)
+        setSelectedProductCountryId(countryId)
       }
     } catch (err) {
       console.error('Failed to load products:', err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleProductCountryChange = (countryId: string) => {
+    setSelectedProductCountryId(countryId)
+    setProductsPage(1) // Reset to page 1 when country changes
+    if (filterId && filterType) {
+      loadProducts(filterType, filterId, filterName, 1, countryId)
     }
   }
 
@@ -252,6 +265,7 @@ export default function OverviewPage() {
     setFilterName('')
     setProducts([])
     setProductsPage(1)
+    setSelectedProductCountryId('all')
   }
 
   const PaginationControls = ({ 
@@ -571,7 +585,7 @@ export default function OverviewPage() {
               {brands.map(brand => (
                 <div
                   key={brand.id}
-                  onClick={() => loadProducts('brand', brand.id, brand.name)}
+                  onClick={() => loadProducts('brand', brand.id, brand.name, 1, selectedCountryId)}
                   style={{
                     padding: 16,
                     border: '2px solid #e0e0e0',
@@ -624,7 +638,7 @@ export default function OverviewPage() {
               {categories.map(category => (
                 <div
                   key={category.id}
-                  onClick={() => loadProducts('category', category.id, category.name)}
+                  onClick={() => loadProducts('category', category.id, category.name, 1, selectedCountryId)}
                   style={{
                     padding: 16,
                     border: '2px solid #e0e0e0',
@@ -672,46 +686,91 @@ export default function OverviewPage() {
             boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
             marginBottom: 20
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <div>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div>
+                  <button
+                    onClick={handleBackToOverview}
+                    style={{
+                      background: 'linear-gradient(135deg, #6c757d 0%, #5a6268 100%)',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                      fontSize: '0.95rem',
+                      fontWeight: 600,
+                      marginBottom: 12
+                    }}
+                  >
+                    ← Back to Overview
+                  </button>
+                  <h2 style={{ margin: 0, color: '#333', fontSize: '1.5rem', fontWeight: 600 }}>
+                    {filterType === 'brand' ? 'Brand' : 'Category'}: {filterName}
+                  </h2>
+                  <p style={{ margin: '8px 0 0 0', color: '#666', fontSize: '0.95rem' }}>
+                    {productsPagination.total} product{productsPagination.total !== 1 ? 's' : ''}
+                  </p>
+                </div>
                 <button
-                  onClick={handleBackToOverview}
+                  onClick={() => setShowColumnSelector(!showColumnSelector)}
                   style={{
-                    background: 'linear-gradient(135deg, #6c757d 0%, #5a6268 100%)',
+                    background: '#007bff',
                     color: '#fff',
                     border: 'none',
-                    padding: '8px 16px',
+                    padding: '10px 20px',
                     borderRadius: 6,
                     cursor: 'pointer',
                     fontSize: '0.95rem',
-                    fontWeight: 600,
-                    marginBottom: 12
+                    fontWeight: 600
                   }}
                 >
-                  ← Back to Overview
+                  {showColumnSelector ? 'Hide' : 'Show'} Columns
                 </button>
-                <h2 style={{ margin: 0, color: '#333', fontSize: '1.5rem', fontWeight: 600 }}>
-                  {filterType === 'brand' ? 'Brand' : 'Category'}: {filterName}
-                </h2>
-                <p style={{ margin: '8px 0 0 0', color: '#666', fontSize: '0.95rem' }}>
-                  {productsPagination.total} product{productsPagination.total !== 1 ? 's' : ''}
-                </p>
               </div>
-              <button
-                onClick={() => setShowColumnSelector(!showColumnSelector)}
-                style={{
-                  background: '#007bff',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '10px 20px',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  fontSize: '0.95rem',
-                  fontWeight: 600
-                }}
-              >
-                {showColumnSelector ? 'Hide' : 'Show'} Columns
-              </button>
+              
+              {/* Country Filter for Products */}
+              <div style={{
+                background: '#f8f9fa',
+                padding: 16,
+                borderRadius: 8,
+                border: '1px solid #e0e0e0'
+              }}>
+                <label style={{ 
+                  display: 'block', 
+                  marginBottom: 8, 
+                  fontSize: '0.95rem', 
+                  fontWeight: 600, 
+                  color: '#333' 
+                }}>
+                  Filter by Country:
+                </label>
+                <select
+                  value={selectedProductCountryId}
+                  onChange={(e) => handleProductCountryChange(e.target.value)}
+                  style={{
+                    width: '100%',
+                    maxWidth: 400,
+                    padding: '10px 12px',
+                    fontSize: '0.95rem',
+                    border: '2px solid #e0e0e0',
+                    borderRadius: 6,
+                    backgroundColor: '#fff',
+                    cursor: 'pointer',
+                    outline: 'none',
+                    transition: 'border-color 0.2s'
+                  }}
+                  onFocus={(e) => e.currentTarget.style.borderColor = '#667eea'}
+                  onBlur={(e) => e.currentTarget.style.borderColor = '#e0e0e0'}
+                >
+                  <option value="all">All Countries</option>
+                  {countries.map(country => (
+                    <option key={country.id} value={country.id.toString()}>
+                      {country.name} ({country.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Column Selector */}
