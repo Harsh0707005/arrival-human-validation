@@ -93,6 +93,7 @@ export default function OverviewPage() {
   const [productsPagination, setProductsPagination] = useState({ total: 0, totalPages: 0, pageSize: 20 })
 
   useEffect(() => {
+    // Try to load user if authenticated (optional, no redirect)
     loadCurrentUser()
     loadCountries()
     loadBrands(1, 'all')
@@ -147,11 +148,11 @@ export default function OverviewPage() {
 
       if (result.success) {
         setCurrentUser(result.user)
-      } else {
-        router.push('/login')
       }
+      // No redirect - page is accessible without authentication
     } catch (err) {
-      router.push('/login')
+      // Silently fail - page is accessible without authentication
+      console.log('User not authenticated, continuing without user info')
     }
   }
 
