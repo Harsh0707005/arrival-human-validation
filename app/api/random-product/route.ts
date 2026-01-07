@@ -35,10 +35,10 @@ export async function GET() {
         description: product.description,
         price: product.price,
         url: product.url,
-        brand: {
+        brand: product.brand ? {
           id: product.brand.id,
           name: product.brand.name
-        },
+        } : null,
         category: {
           id: product.category.id,
           name: product.category.name

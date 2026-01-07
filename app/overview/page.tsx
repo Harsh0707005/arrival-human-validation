@@ -15,6 +15,14 @@ interface Category {
   productCount: number
 }
 
+interface Country {
+  id: number
+  name: string
+  code: string
+  currency: string
+  currencySymbol: string
+}
+
 interface Product {
   id: number
   name: string
@@ -66,6 +74,8 @@ export default function OverviewPage() {
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [countries, setCountries] = useState<Country[]>([])
+  const [selectedCountryId, setSelectedCountryId] = useState<string>('all')
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>('overview')
   const [filterType, setFilterType] = useState<FilterType>(null)
@@ -84,7 +94,8 @@ export default function OverviewPage() {
 
   useEffect(() => {
     loadCurrentUser()
-    loadBrands(1)
+    loadCountries()
+    loadBrands(1, 'all')
     loadCategories(1)
     
     // Load column preferences from localStorage
@@ -99,12 +110,13 @@ export default function OverviewPage() {
     }
   }, [])
 
-  // Reload brands when page changes
+  // Reload brands when page or country changes
   useEffect(() => {
     if (viewMode === 'overview' && brandsPage > 0) {
-      loadBrands(brandsPage)
+      loadBrands(brandsPage, selectedCountryId)
     }
-  }, [brandsPage])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brandsPage, selectedCountryId])
 
   // Reload categories when page changes
   useEffect(() => {
@@ -143,10 +155,23 @@ export default function OverviewPage() {
     }
   }
 
-  const loadBrands = async (page: number = 1) => {
+  const loadCountries = async () => {
+    try {
+      const response = await fetch('/api/overview/countries')
+      const result = await response.json()
+      if (result.success) {
+        setCountries(result.countries)
+      }
+    } catch (err) {
+      console.error('Failed to load countries:', err)
+    }
+  }
+
+  const loadBrands = async (page: number = 1, countryId: string = 'all') => {
     try {
       setLoading(true)
-      const response = await fetch(`/api/overview/brands?page=${page}&pageSize=20`)
+      const url = `/api/overview/brands?page=${page}&pageSize=20${countryId && countryId !== 'all' ? `&countryId=${countryId}` : ''}`
+      const response = await fetch(url)
       const result = await response.json()
       if (result.success) {
         setBrands(result.brands)
@@ -159,6 +184,12 @@ export default function OverviewPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleCountryChange = (countryId: string) => {
+    setSelectedCountryId(countryId)
+    setBrandsPage(1) // Reset to page 1 when country changes
+    loadBrands(1, countryId)
   }
 
   const loadCategories = async (page: number = 1) => {
@@ -479,6 +510,50 @@ export default function OverviewPage() {
           <h1 style={{ marginBottom: 24, color: '#333', fontSize: '2rem', fontWeight: 700 }}>
             Data Overview
           </h1>
+
+          {/* Country Filter */}
+          <div style={{
+            background: '#fff',
+            padding: 20,
+            borderRadius: 8,
+            boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+            marginBottom: 20
+          }}>
+            <label style={{ 
+              display: 'block', 
+              marginBottom: 8, 
+              fontSize: '0.95rem', 
+              fontWeight: 600, 
+              color: '#333' 
+            }}>
+              Filter by Country:
+            </label>
+            <select
+              value={selectedCountryId}
+              onChange={(e) => handleCountryChange(e.target.value)}
+              style={{
+                width: '100%',
+                maxWidth: 400,
+                padding: '10px 12px',
+                fontSize: '0.95rem',
+                border: '2px solid #e0e0e0',
+                borderRadius: 6,
+                backgroundColor: '#fff',
+                cursor: 'pointer',
+                outline: 'none',
+                transition: 'border-color 0.2s'
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = '#667eea'}
+              onBlur={(e) => e.currentTarget.style.borderColor = '#e0e0e0'}
+            >
+              <option value="all">All Countries</option>
+              {countries.map(country => (
+                <option key={country.id} value={country.id.toString()}>
+                  {country.name} ({country.code})
+                </option>
+              ))}
+            </select>
+          </div>
 
           {/* Brands Section */}
           <div style={{
