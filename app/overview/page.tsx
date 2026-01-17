@@ -23,6 +23,15 @@ interface Country {
   currencySymbol: string
 }
 
+interface BrandCountry {
+  id: number
+  name: string
+  code: string
+  currency: string
+  currencySymbol: string
+  productCount: number
+}
+
 interface Product {
   id: number
   name: string
@@ -72,12 +81,18 @@ export default function OverviewPage() {
   const router = useRouter()
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
   const [brands, setBrands] = useState<Brand[]>([])
+  const [allBrands, setAllBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [countries, setCountries] = useState<Country[]>([])
+  const [selectedBrandId, setSelectedBrandId] = useState<string>('')
+  const [selectedBrandName, setSelectedBrandName] = useState<string>('')
+  const [brandCountries, setBrandCountries] = useState<BrandCountry[]>([])
+  const [brandTotalProducts, setBrandTotalProducts] = useState<number>(0)
   const [selectedCountryId, setSelectedCountryId] = useState<string>('all')
   const [selectedProductCountryId, setSelectedProductCountryId] = useState<string>('all')
   const [loading, setLoading] = useState(true)
+  const [loadingBrandData, setLoadingBrandData] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('overview')
   const [filterType, setFilterType] = useState<FilterType>(null)
   const [filterId, setFilterId] = useState<number | null>(null)
@@ -97,7 +112,7 @@ export default function OverviewPage() {
     // Try to load user if authenticated (optional, no redirect)
     loadCurrentUser()
     loadCountries()
-    loadBrands(1, 'all')
+    loadAllBrands()
     loadCategories(1)
     
     // Load column preferences from localStorage
@@ -112,13 +127,6 @@ export default function OverviewPage() {
     }
   }, [])
 
-  // Reload brands when page or country changes
-  useEffect(() => {
-    if (viewMode === 'overview' && brandsPage > 0) {
-      loadBrands(brandsPage, selectedCountryId)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandsPage, selectedCountryId])
 
   // Reload categories when page changes
   useEffect(() => {
@@ -169,29 +177,49 @@ export default function OverviewPage() {
     }
   }
 
-  const loadBrands = async (page: number = 1, countryId: string = 'all') => {
+  const loadAllBrands = async () => {
     try {
-      setLoading(true)
-      const url = `/api/overview/brands?page=${page}&pageSize=20${countryId && countryId !== 'all' ? `&countryId=${countryId}` : ''}`
-      const response = await fetch(url)
+      const response = await fetch('/api/overview/brands/all')
       const result = await response.json()
       if (result.success) {
-        setBrands(result.brands)
-        if (result.pagination) {
-          setBrandsPagination(result.pagination)
-        }
+        setAllBrands(result.brands)
       }
     } catch (err) {
       console.error('Failed to load brands:', err)
-    } finally {
-      setLoading(false)
     }
   }
 
-  const handleCountryChange = (countryId: string) => {
-    setSelectedCountryId(countryId)
-    setBrandsPage(1) // Reset to page 1 when country changes
-    loadBrands(1, countryId)
+  const loadBrandCountries = async (brandId: number) => {
+    try {
+      setLoadingBrandData(true)
+      const response = await fetch(`/api/overview/brands/${brandId}/countries`)
+      const result = await response.json()
+      if (result.success) {
+        setBrandCountries(result.countries || [])
+        setBrandTotalProducts(result.totalProducts || 0)
+      }
+    } catch (err) {
+      console.error('Failed to load brand countries:', err)
+      setBrandCountries([])
+      setBrandTotalProducts(0)
+    } finally {
+      setLoadingBrandData(false)
+    }
+  }
+
+  const handleBrandChange = (brandId: string) => {
+    setSelectedBrandId(brandId)
+    if (brandId && brandId !== '') {
+      const brand = allBrands.find(b => b.id.toString() === brandId)
+      if (brand) {
+        setSelectedBrandName(brand.name)
+        loadBrandCountries(parseInt(brandId, 10))
+      }
+    } else {
+      setSelectedBrandName('')
+      setBrandCountries([])
+      setBrandTotalProducts(0)
+    }
   }
 
   const loadCategories = async (page: number = 1) => {
@@ -526,7 +554,7 @@ export default function OverviewPage() {
             Data Overview
           </h1>
 
-          {/* Country Filter */}
+          {/* Brand Selection */}
           <div style={{
             background: '#fff',
             padding: 20,
@@ -541,11 +569,11 @@ export default function OverviewPage() {
               fontWeight: 600, 
               color: '#333' 
             }}>
-              Filter by Country:
+              Select Brand:
             </label>
             <select
-              value={selectedCountryId}
-              onChange={(e) => handleCountryChange(e.target.value)}
+              value={selectedBrandId}
+              onChange={(e) => handleBrandChange(e.target.value)}
               style={{
                 width: '100%',
                 maxWidth: 400,
@@ -561,67 +589,147 @@ export default function OverviewPage() {
               onFocus={(e) => e.currentTarget.style.borderColor = '#667eea'}
               onBlur={(e) => e.currentTarget.style.borderColor = '#e0e0e0'}
             >
-              <option value="all">All Countries</option>
-              {countries.map(country => (
-                <option key={country.id} value={country.id.toString()}>
-                  {country.name} ({country.code})
+              <option value="">Select a brand...</option>
+              {allBrands.map(brand => (
+                <option key={brand.id} value={brand.id.toString()}>
+                  {brand.name}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Brands Section */}
-          <div style={{
-            background: '#fff',
-            padding: 20,
-            borderRadius: 8,
-            boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-            marginBottom: 20
-          }}>
-            <h2 style={{ marginTop: 0, marginBottom: 16, color: '#333', fontSize: '1.5rem', fontWeight: 600 }}>
-              Brands ({brandsPagination.total})
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
-              {brands.map(brand => (
-                <div
-                  key={brand.id}
-                  onClick={() => loadProducts('brand', brand.id, brand.name, 1, selectedCountryId)}
-                  style={{
-                    padding: 16,
-                    border: '2px solid #e0e0e0',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    backgroundColor: '#f9f9f9'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#667eea'
-                    e.currentTarget.style.backgroundColor = '#f0f4ff'
-                    e.currentTarget.style.transform = 'translateY(-2px)'
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.2)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = '#e0e0e0'
-                    e.currentTarget.style.backgroundColor = '#f9f9f9'
-                    e.currentTarget.style.transform = 'translateY(0)'
-                    e.currentTarget.style.boxShadow = 'none'
-                  }}
-                >
-                  <div style={{ fontWeight: 600, fontSize: '1.1rem', color: '#333', marginBottom: 8 }}>
-                    {brand.name}
-                  </div>
-                  <div style={{ fontSize: '0.9rem', color: '#666' }}>
-                    {brand.productCount} product{brand.productCount !== 1 ? 's' : ''}
-                  </div>
+          {/* Brand Countries Table */}
+          {selectedBrandId && selectedBrandId !== '' && (
+            <div style={{
+              background: '#fff',
+              padding: 20,
+              borderRadius: 8,
+              boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+              marginBottom: 20
+            }}>
+              <h2 style={{ marginTop: 0, marginBottom: 8, color: '#333', fontSize: '1.5rem', fontWeight: 600 }}>
+                {selectedBrandName}
+              </h2>
+              <p style={{ margin: '0 0 20px 0', color: '#666', fontSize: '0.95rem' }}>
+                Total Products: <strong>{brandTotalProducts}</strong>
+              </p>
+
+              {loadingBrandData ? (
+                <div style={{ textAlign: 'center', padding: 40 }}>
+                  <div style={{
+                    width: 40,
+                    height: 40,
+                    border: '3px solid #f3f3f3',
+                    borderTop: '3px solid #667eea',
+                    borderRadius: '50%',
+                    animation: 'spin 1s linear infinite',
+                    margin: '0 auto'
+                  }} />
+                  <p style={{ marginTop: 16, color: '#666' }}>Loading countries...</p>
                 </div>
-              ))}
+              ) : brandCountries.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: 40, color: '#666' }}>
+                  No countries found for this brand
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    fontSize: '0.95rem'
+                  }}>
+                    <thead>
+                      <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #dee2e6' }}>
+                        <th style={{
+                          padding: '12px 16px',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: '#333',
+                          borderBottom: '2px solid #dee2e6'
+                        }}>
+                          Country
+                        </th>
+                        <th style={{
+                          padding: '12px 16px',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: '#333',
+                          borderBottom: '2px solid #dee2e6'
+                        }}>
+                          Code
+                        </th>
+                        <th style={{
+                          padding: '12px 16px',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: '#333',
+                          borderBottom: '2px solid #dee2e6'
+                        }}>
+                          Product Count
+                        </th>
+                        <th style={{
+                          padding: '12px 16px',
+                          textAlign: 'center',
+                          fontWeight: 600,
+                          color: '#333',
+                          borderBottom: '2px solid #dee2e6'
+                        }}>
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {brandCountries.map((country, idx) => (
+                        <tr
+                          key={country.id}
+                          style={{
+                            borderBottom: '1px solid #e0e0e0',
+                            backgroundColor: idx % 2 === 0 ? '#fff' : '#f9f9f9'
+                          }}
+                        >
+                          <td style={{ padding: '12px 16px' }}>
+                            {country.name}
+                          </td>
+                          <td style={{ padding: '12px 16px' }}>
+                            {country.code}
+                          </td>
+                          <td style={{ padding: '12px 16px' }}>
+                            {country.productCount}
+                          </td>
+                          <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                            <button
+                              onClick={() => loadProducts('brand', parseInt(selectedBrandId, 10), selectedBrandName, 1, country.id.toString())}
+                              style={{
+                                background: '#fff',
+                                color: '#333',
+                                border: '1px solid #ddd',
+                                padding: '8px 16px',
+                                borderRadius: 4,
+                                cursor: 'pointer',
+                                fontSize: '0.9rem',
+                                fontWeight: 500,
+                                transition: 'all 0.2s'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = '#f8f9fa'
+                                e.currentTarget.style.borderColor = '#667eea'
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#fff'
+                                e.currentTarget.style.borderColor = '#ddd'
+                              }}
+                            >
+                              See Products
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-            <PaginationControls
-              currentPage={brandsPage}
-              totalPages={brandsPagination.totalPages}
-              onPageChange={setBrandsPage}
-            />
-          </div>
+          )}
 
           {/* Categories Section */}
           <div style={{
