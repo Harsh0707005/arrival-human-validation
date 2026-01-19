@@ -30,6 +30,8 @@ interface BrandCountry {
   currency: string
   currencySymbol: string
   productCount: number
+  activeCount: number
+  inactiveCount: number
 }
 
 interface Product {
@@ -725,7 +727,25 @@ export default function OverviewPage() {
                           color: '#333',
                           borderBottom: '2px solid #dee2e6'
                         }}>
-                          Product Count
+                          Total Products
+                        </th>
+                        <th style={{
+                          padding: '12px 16px',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: '#333',
+                          borderBottom: '2px solid #dee2e6'
+                        }}>
+                          Active
+                        </th>
+                        <th style={{
+                          padding: '12px 16px',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: '#333',
+                          borderBottom: '2px solid #dee2e6'
+                        }}>
+                          Inactive
                         </th>
                         <th style={{
                           padding: '12px 16px',
@@ -755,6 +775,12 @@ export default function OverviewPage() {
                           </td>
                           <td style={{ padding: '12px 16px' }}>
                             {country.productCount}
+                          </td>
+                          <td style={{ padding: '12px 16px', color: '#28a745', fontWeight: 500 }}>
+                            {country.activeCount || 0}
+                          </td>
+                          <td style={{ padding: '12px 16px', color: '#dc3545', fontWeight: 500 }}>
+                            {country.inactiveCount || 0}
                           </td>
                           <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                             <button
